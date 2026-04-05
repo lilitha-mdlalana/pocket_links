@@ -68,6 +68,7 @@ export interface SerializedLink {
   title: string | null;
   description: string | null;
   url: string;
+  pinned: boolean;
   createdAt: string;
   category: {
     id: string;

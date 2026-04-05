@@ -27,12 +27,13 @@ model Link {
   url         String    @unique
   title       String?
   description String?
+  pinned      Boolean   @default(false)
   createdAt   DateTime  @default(now())
-  
+
   // Relations
   userId      String
   user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
-  
+
   categoryId  String?
   category    Category? @relation(fields: [categoryId], references: [id])
 }

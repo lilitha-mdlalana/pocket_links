@@ -17,7 +17,11 @@ import Link from "next/link";
 import { getSession } from "next-auth/react";
 import prisma from "@/lib/prisma";
 import { LinkCard } from "@/components/LinkCard/LinkCard";
-import { LinkWithCategoryName, SerializedLink } from "@/types/types";
+import EditLinkModal from "@/components/Modal/EditLinkModal";
+import { usePinLink } from "@/hooks/usePinLink";
+import { useDeleteLink } from "@/hooks/useDeleteLink";
+import { LinkWithCategory, SerializedLink } from "@/types/types";
+import DashboardLayout from "@/layouts/DashboardLayout";
 
 interface CategoryPageProps {
   links: SerializedLink[];
@@ -32,7 +36,7 @@ interface CategoryPageProps {
   error?: string;
 }
 
-export default function CategoryPage({
+function CategoryPage({
   links,
   category,
   pagination,
@@ -40,6 +44,17 @@ export default function CategoryPage({
 }: CategoryPageProps) {
   const router = useRouter();
   const [loading, setLoading] = useState(false);
+  const [editingLink, setEditingLink] = useState<SerializedLink | null>(null);
+
+  const refetch = () => router.replace(router.asPath);
+  const { togglePin } = usePinLink({ onSuccess: refetch });
+  const { deleteLink } = useDeleteLink({ onSuccess: refetch });
+
+  const handleDelete = (linkId: string) => {
+    if (typeof window !== "undefined" && window.confirm("Delete this link? This cannot be undone.")) {
+      deleteLink(linkId);
+    }
+  };
 
   const handlePageChange = async (page: number) => {
     if (page < 1 || page > pagination.totalPages) return;
@@ -47,7 +62,7 @@ export default function CategoryPage({
     setLoading(true);
     try {
       await router.push(
-        `/category/${encodeURIComponent(category.name)}?page=${page}`,
+        `/category/?page=${page}`,
       );
     } catch (err) {
       console.error("Navigation error:", err);
@@ -75,7 +90,7 @@ export default function CategoryPage({
         <title>Pocket Links | {category.name}</title>
         <meta
           name="description"
-          content={`Links in ${category.name} category`}
+          content={`Links in ${category.name} tag`}
         />
         <link rel="icon" href="/favicon.ico" />
       </Head>
@@ -95,10 +110,19 @@ export default function CategoryPage({
         </BreadcrumbItem>
       </Breadcrumb>
 
+      <HStack justify="space-between" align="center" mb={4}>
+        <Text as="h1" fontWeight="bold" fontSize="3xl">
+          {category.name}
+        </Text>
+        <Text color="gray.500" fontSize="sm">
+          {pagination.totalCount} links
+        </Text>
+      </HStack>
+
       {links.length === 0 ? (
         <VStack spacing={6} py={12} textAlign="center">
           <Text fontSize="xl" color="gray.500">
-            No links in this category yet
+            No links in this tag yet
           </Text>
           <Text color="gray.400">
             Start building your {category.name} collection!
@@ -113,8 +137,9 @@ export default function CategoryPage({
               lg: "repeat(3, 1fr)",
               xl: "repeat(4, 1fr)",
             }}
-            gap={4}
+            gap={6}
             mb={8}
+            justifyItems="center"
           >
             {links.map((link: SerializedLink) => (
               <LinkCard
@@ -123,42 +148,54 @@ export default function CategoryPage({
                 description={link.description || "No description"}
                 category={link.category?.name || "Uncategorized"}
                 linkUrl={link.url}
-                onEdit={() => console.log("Edit:", link.id)}
-                onPin={() => console.log("Pin:", link.id)}
+                isPinned={link.pinned ?? false}
+                createdAt={link.createdAt}
+                onEdit={() => setEditingLink(link)}
+                onPin={() => togglePin(link.id, link.pinned ?? false)}
+                onDelete={() => handleDelete(link.id)}
               />
             ))}
           </Grid>
 
           {pagination.totalPages > 1 && (
-            <VStack spacing={4}>
-              <HStack justify="space-between" w="full">
-                <Button
-                  variant="outline"
-                  onClick={() => handlePageChange(pagination.currentPage - 1)}
-                  isDisabled={!pagination.hasPrevPage || loading}
-                  isLoading={loading}
-                >
-                  Previous
-                </Button>
-                <Text fontSize="sm" color="gray.600">
-                  Page {pagination.currentPage} of {pagination.totalPages}
-                </Text>
-                <Button
-                  variant="outline"
-                  onClick={() => handlePageChange(pagination.currentPage + 1)}
-                  isDisabled={!pagination.hasNextPage || loading}
-                  isLoading={loading}
-                >
-                  Next
-                </Button>
-              </HStack>
-            </VStack>
+            <HStack justify="space-between" align="center" pt={6}>
+              <Button
+                variant="outline"
+                onClick={() => handlePageChange(pagination.currentPage - 1)}
+                isDisabled={!pagination.hasPrevPage || loading}
+                isLoading={loading}
+              >
+                Previous
+              </Button>
+              <Text fontSize="sm" color="gray.600">
+                Page {pagination.currentPage} of {pagination.totalPages}
+              </Text>
+              <Button
+                variant="outline"
+                onClick={() => handlePageChange(pagination.currentPage + 1)}
+                isDisabled={!pagination.hasNextPage || loading}
+                isLoading={loading}
+              >
+                Next
+              </Button>
+            </HStack>
           )}
         </>
       )}
+
+      <EditLinkModal
+        link={editingLink}
+        isOpen={!!editingLink}
+        onClose={() => setEditingLink(null)}
+        onSuccess={refetch}
+      />
     </>
   );
 }
+
+CategoryPage.Layout = DashboardLayout;
+
+export default CategoryPage;
 
 export const getServerSideProps: GetServerSideProps = async (context) => {
   const session = await getSession(context);
@@ -166,7 +203,7 @@ export const getServerSideProps: GetServerSideProps = async (context) => {
   if (!session || !session.user?.email) {
     return {
       redirect: {
-        destination: "/auth/login",
+        destination: "/landing",
         permanent: false,
       },
     };
@@ -201,17 +238,12 @@ export const getServerSideProps: GetServerSideProps = async (context) => {
       orderBy: { createdAt: "desc" },
       skip: (page - 1) * pageSize,
       take: pageSize,
-      include: { category: { select: { name: true } } },
+      include: { category: true },
     });
 
-    const serializedLinks = links.map((link: LinkWithCategoryName) => ({
+    const serializedLinks = links.map((link: LinkWithCategory) => ({
       ...link,
       createdAt: link.createdAt.toISOString(),
-      category: link.categoryId
-        ? {
-            ...link,
-          }
-        : null,
     }));
 
     return {

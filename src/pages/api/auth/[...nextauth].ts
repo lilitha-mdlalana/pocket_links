@@ -1,4 +1,4 @@
-import { NextApiHandler } from "next";
+﻿import { NextApiHandler } from "next";
 import NextAuth, { NextAuthOptions } from "next-auth";
 import { PrismaAdapter } from "@next-auth/prisma-adapter";
 import GitHubProvider from "next-auth/providers/github";
@@ -17,4 +17,32 @@ export const authOptions: NextAuthOptions = {
   ],
   adapter: PrismaAdapter(prisma),
   secret: process.env.NEXTAUTH_SECRET,
+  callbacks: {
+    async signIn({ user, account, profile }) {
+      return true;
+    },
+    async redirect({ url, baseUrl }) {
+      // Always redirect to dashboard after successful authentication
+      if (url === baseUrl || url === baseUrl) {
+        return baseUrl  ;
+      }
+      // If user was on landing page and signed in, redirect to dashboard
+      if (url.includes("/landing")) {
+        return baseUrl;
+      }
+      // For other relative URLs, allow them
+      if (url.startsWith("/") && url.startsWith(baseUrl) === false) {
+        return baseUrl;
+      }
+      // For absolute URLs on the same domain, allow them
+      if (url.startsWith(baseUrl)) {
+        return url;
+      }
+      // Default to dashboard
+      return baseUrl;
+    },
+    async session({ session, user }) {
+      return session;
+    },
+  },
 };

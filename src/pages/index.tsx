@@ -9,6 +9,10 @@ import { GetServerSideProps } from "next";
 import { Session } from "next-auth";
 import { authOptions } from "@/pages/api/auth/[...nextauth]";
 import { LinkCard } from "@/components/LinkCard/LinkCard";
+import EditLinkModal from "@/components/Modal/EditLinkModal";
+import DashboardLayout from "@/layouts/DashboardLayout";
+import { usePinLink } from "@/hooks/usePinLink";
+import { useDeleteLink } from "@/hooks/useDeleteLink";
 
 const LINKS_PER_PAGE = 12;
 
@@ -34,11 +38,20 @@ export const getServerSideProps: GetServerSideProps = async (context) => {
       authOptions,
     );
 
+    // Authentication is now handled by middleware
     if (!session?.user?.email) {
       return {
-        redirect: {
-          destination: "/api/auth/signin",
-          permanent: false,
+        props: {
+          links: [],
+          pagination: {
+            currentPage: 1,
+            hasNextPage: false,
+            hasPrevPage: false,
+            nextCursor: null,
+            totalCount: 0,
+            totalPages: 0,
+          },
+          error: "Not authenticated",
         },
       };
     }
@@ -46,7 +59,6 @@ export const getServerSideProps: GetServerSideProps = async (context) => {
     const page = parseInt(context.query.page as string) || 1;
     const skip = (page - 1) * LINKS_PER_PAGE;
 
-    // Build where clause
     const where = {
       user: {
         email: session.user.email,
@@ -110,10 +122,16 @@ export const getServerSideProps: GetServerSideProps = async (context) => {
   }
 };
 
-export default function Home({ links, pagination, error }: HomePageProps) {
+function Home({ links, pagination, error }: HomePageProps) {
   const [loading, setLoading] = useState(false);
+  const [editingLink, setEditingLink] = useState<SerializedLink | null>(null);
   const router = useRouter();
   const toast = useToast();
+
+  const refetch = () => router.replace(router.asPath);
+
+  const { togglePin } = usePinLink({ onSuccess: refetch });
+  const { deleteLink } = useDeleteLink({ onSuccess: refetch });
 
   const handlePageChange = async (page: number) => {
     if (page < 1 || page > pagination.totalPages) return;
@@ -122,8 +140,8 @@ export default function Home({ links, pagination, error }: HomePageProps) {
 
     try {
       await router.push(`/?page=${page}`);
-    } catch (error) {
-      console.error(error);
+    } catch (err) {
+      console.error(err);
       toast({
         title: "Error",
         description: "Failed to load page",
@@ -136,14 +154,18 @@ export default function Home({ links, pagination, error }: HomePageProps) {
     }
   };
 
-  const handleEdit = (linkId: string) => {
-    // TODO: Implement edit functionality
-    console.log(`Edit link with id: ${linkId}`);
+  const handleEdit = (link: SerializedLink) => {
+    setEditingLink(link);
   };
 
-  const handlePin = async (linkId: string) => {
-    // TODO: Implement pin functionality
-    console.log(`Pin link with id: ${linkId}`);
+  const handlePin = (linkId: string, currentPinned: boolean) => {
+    togglePin(linkId, currentPinned);
+  };
+
+  const handleDelete = (linkId: string) => {
+    if (typeof window !== "undefined" && window.confirm("Delete this link? This cannot be undone.")) {
+      deleteLink(linkId);
+    }
   };
 
   if (error) {
@@ -196,10 +218,12 @@ export default function Home({ links, pagination, error }: HomePageProps) {
               templateColumns={{
                 base: "repeat(1, 1fr)",
                 md: "repeat(2, 1fr)",
-                lg: "repeat(4, 1fr)",
+                lg: "repeat(3, 1fr)",
+                xl: "repeat(4, 1fr)",
               }}
-              gap={4}
+              gap={6}
               mt={4}
+              justifyItems="center"
             >
               {links.map((link: SerializedLink) => (
                 <LinkCard
@@ -208,8 +232,11 @@ export default function Home({ links, pagination, error }: HomePageProps) {
                   description={link.description || ""}
                   category={link.category?.name || "Uncategorized"}
                   linkUrl={link.url}
-                  onEdit={() => handleEdit(link.id)}
-                  onPin={() => handlePin(link.id)}
+                  isPinned={link.pinned ?? false}
+                  createdAt={link.createdAt}
+                  onEdit={() => handleEdit(link)}
+                  onPin={() => handlePin(link.id, link.pinned ?? false)}
+                  onDelete={() => handleDelete(link.id)}
                 />
               ))}
             </Grid>
@@ -245,6 +272,17 @@ export default function Home({ links, pagination, error }: HomePageProps) {
           </>
         )}
       </div>
+
+      <EditLinkModal
+        link={editingLink}
+        isOpen={!!editingLink}
+        onClose={() => setEditingLink(null)}
+        onSuccess={refetch}
+      />
     </>
   );
 }
+
+Home.Layout = DashboardLayout;
+
+export default Home;

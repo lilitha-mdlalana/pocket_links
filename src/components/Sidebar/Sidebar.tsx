@@ -7,6 +7,7 @@ import {
   Flex,
   HStack,
   VStack,
+  Badge,
   Icon,
   useColorModeValue,
   Text,
@@ -44,7 +45,7 @@ const LinkItems: Array<LinkItemProps> = [
   { name: "Pinned", icon: MdPushPin, href: "/pinned" },
 ];
 
-const CategorySection = () => {
+const TagSection = () => {
   const [isOpen, setIsOpen] = useState(false);
   const toggleOpen = () => setIsOpen(!isOpen);
   const { categories, isLoading, error } = useCategories();
@@ -72,7 +73,7 @@ const CategorySection = () => {
             }}
             as={MdCategory}
           />
-          <Text>Categories</Text>
+          <Text>Tags</Text>
         </HStack>
         <Icon
           as={isOpen ? FiChevronDown : FiChevronRight}
@@ -97,8 +98,8 @@ const CategorySection = () => {
             !error &&
             categories.map((category) => (
               <ListItem key={category.id}>
-                <Link href={`/category/${category.name}`}>
-                  <Text
+                <Link href={`/category/${category.name}`} style={{ width: "100%" }}>
+                  <Flex
                     p={2}
                     borderRadius="md"
                     _hover={{
@@ -106,9 +107,21 @@ const CategorySection = () => {
                       color: "white",
                     }}
                     cursor="pointer"
+                    justify="space-between"
+                    align="center"
                   >
-                    {category.name}
-                  </Text>
+                    <Icon as={FiChevronRight} />
+                    <Text noOfLines={1}>{category.name}</Text>
+                    <Badge
+                      fontSize="12px"
+                      opacity={0.9}
+                      flexShrink={0}
+                      ml={2}
+                      borderRadius={"full"}
+                    >
+                      {category._count?.links ?? 0}
+                    </Badge>
+                  </Flex>
                 </Link>
               </ListItem>
             ))}
@@ -119,6 +132,9 @@ const CategorySection = () => {
 };
 
 const SidebarContent = ({ onClose, ...rest }: SidebarProps) => {
+  const { data: session, status } = useSession();
+  const isAuthenticated = status === "authenticated";
+
   return (
     <Box
       as={"div"}
@@ -137,13 +153,19 @@ const SidebarContent = ({ onClose, ...rest }: SidebarProps) => {
         </Text>
         <CloseButton display={{ base: "flex", md: "none" }} onClick={onClose} />
       </Flex>
-      {LinkItems.map((link) => (
-        <NavItem key={link.name} icon={link.icon}>
-          <Link href={link.href}>{link.name}</Link>
-        </NavItem>
-      ))}
+      {LinkItems.map((link) => {
+        // Hide "Pinned" link if user is not authenticated
+        if (link.name === "Pinned" && !isAuthenticated) {
+          return null;
+        }
+        return (
+          <NavItem key={link.name} icon={link.icon}>
+            <Link href={link.href}>{link.name}</Link>
+          </NavItem>
+        );
+      })}
 
-      <CategorySection />
+      {isAuthenticated && <TagSection />}
     </Box>
   );
 };

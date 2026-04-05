@@ -162,9 +162,9 @@ const CreateLinkModal = () => {
                     mt={4}
                     isInvalid={!!errors.categoryId && touched.categoryId}
                   >
-                    <FormLabel>Category</FormLabel>
+                    <FormLabel>Tag</FormLabel>
                     <Field name="categoryId" as="select">
-                      <option value="">Select a category</option>
+                      <option value="">Select a tag</option>
                       {categories.map((category) => (
                         <option key={category.id} value={category.id}>
                           {category.name}
