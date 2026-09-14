@@ -21,17 +21,16 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
   // Show loading state while checking authentication
   if (status === "loading") {
     return (
-      <Box minH="100vh" display="flex" alignItems="center" justifyContent="center">
-        <Spinner size="xl" />
+      <Box minH="100vh" bg="#0b0b0b" display="flex" alignItems="center" justifyContent="center">
+        <Spinner size="xl" color="#84cc16" />
       </Box>
     );
   }
 
-  // Don't render content if not authenticated (will redirect via useEffect)
   if (status === "unauthenticated") {
     return (
-      <Box minH="100vh" display="flex" alignItems="center" justifyContent="center">
-        <Text>Redirecting...</Text>
+      <Box minH="100vh" bg="#0b0b0b" display="flex" alignItems="center" justifyContent="center">
+        <Text color="#6b7280" fontSize="sm">Redirecting…</Text>
       </Box>
     );
   }

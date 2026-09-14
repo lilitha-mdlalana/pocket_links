@@ -1,6 +1,7 @@
 // hooks/useCategories.ts
 import { useState, useEffect } from "react";
 import { useToast } from "@chakra-ui/react";
+import { emitCategoryChanged, onCategoryChanged } from "@/utils/categoryEvents";
 
 interface Category {
   id: string;
@@ -67,6 +68,7 @@ export function useCategories(): UseCategoriesReturn {
 
       if (response.ok) {
         setCategories((prev) => [...prev, data]);
+        emitCategoryChanged();
         toast({
           title: "Success",
           description: "Category created successfully",
@@ -107,6 +109,7 @@ export function useCategories(): UseCategoriesReturn {
 
       if (response.ok) {
         setCategories((prev) => prev.filter((cat) => cat.id !== id));
+        emitCategoryChanged();
         toast({
           title: "Success",
           description: "Category deleted successfully",
@@ -143,6 +146,7 @@ export function useCategories(): UseCategoriesReturn {
 
   useEffect(() => {
     fetchCategories();
+    return onCategoryChanged(fetchCategories);
   }, []);
 
   return {

@@ -1,15 +1,14 @@
-import { getServerSession } from "next-auth";
-import { authOptions } from "@/pages/api/auth/[...nextauth]";
 import prisma from "@/lib/prisma";
 import { NextApiRequest, NextApiResponse } from "next";
+import { getAuthUser } from "@/utils/apiAuth";
 
 export default async function handler(
   req: NextApiRequest,
   res: NextApiResponse,
 ) {
-  const session = await getServerSession(req, res, authOptions);
+  const user = await getAuthUser(req, res);
 
-  if (!session || !session.user?.email) {
+  if (!user) {
     return res.status(401).json({ message: "Unauthorized" });
   }
 
@@ -17,9 +16,7 @@ export default async function handler(
     try {
       const categories = await prisma.category.findMany({
         where: {
-          user: {
-            email: session.user.email,
-          },
+          userId: user.id,
         },
         select: {
           id: true,
@@ -70,28 +67,12 @@ export default async function handler(
             equals: trimmedName,
             mode: "insensitive", // Case-insensitive comparison
           },
-          user: {
-            email: session.user.email,
-          },
+          userId: user.id,
         },
       });
 
       if (existingCategory) {
         return res.status(409).json({ message: "Category already exists" });
-      }
-
-      // Get or create user first
-      let user = await prisma.user.findUnique({
-        where: { email: session.user.email },
-      });
-
-      if (!user) {
-        user = await prisma.user.create({
-          data: {
-            email: session.user.email,
-            name: session.user.name || null,
-          },
-        });
       }
 
       // Create the category
@@ -130,9 +111,7 @@ export default async function handler(
       const category = await prisma.category.findFirst({
         where: {
           id: id,
-          user: {
-            email: session.user.email,
-          },
+          userId: user.id,
         },
         include: {
           _count: {

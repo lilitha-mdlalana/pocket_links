@@ -1,15 +1,11 @@
 "use client";
 import {
-  IconButton,
   Avatar,
   Box,
   CloseButton,
   Flex,
-  HStack,
-  VStack,
-  Badge,
   Icon,
-  useColorModeValue,
+  Input,
   Text,
   Drawer,
   DrawerContent,
@@ -20,300 +16,321 @@ import {
   MenuItem,
   MenuList,
   Button,
-  Collapse,
-  List,
-  ListItem,
-  Center,
+  IconButton,
   Spinner,
 } from "@chakra-ui/react";
-import { FiHome, FiMenu, FiChevronDown, FiChevronRight } from "react-icons/fi";
-import { MdPushPin, MdCategory } from "react-icons/md";
-import {
-  LinkItemProps,
-  SidebarProps,
-  NavItemProps,
-  MobileProps,
-} from "../../types/types";
+import { FiMenu, FiSearch, FiHome, FiPlus } from "react-icons/fi";
+import { MdPushPin, MdFolderOpen } from "react-icons/md";
 import { signOut, useSession } from "next-auth/react";
 import Link from "next/link";
+import { useRouter } from "next/router";
+import { useEffect, useState } from "react";
 import CreateLinkModal from "../Modal/CreateLinkModal";
-import { useState } from "react";
 import { useCategories } from "@/hooks/useCategories";
+import { SidebarProps } from "@/types/types";
+import { T } from "@/styles/tokens";
 
-const LinkItems: Array<LinkItemProps> = [
-  { name: "Home", icon: FiHome, href: "/" },
+const NAV_ITEMS = [
+  { name: "All Links", icon: FiHome, href: "/" },
   { name: "Pinned", icon: MdPushPin, href: "/pinned" },
 ];
 
-const TagSection = () => {
-  const [isOpen, setIsOpen] = useState(false);
-  const toggleOpen = () => setIsOpen(!isOpen);
-  const { categories, isLoading, error } = useCategories();
-
-  return (
-    <Box ml={4} mr={4} mt={2}>
-      <Flex
-        align="center"
-        p="4"
-        borderRadius="lg"
-        role="group"
-        cursor="pointer"
-        _hover={{
-          bg: "purple.500",
-          color: "white",
-        }}
-        onClick={toggleOpen}
-        justify="space-between"
-      >
-        <HStack>
-          <Icon
-            fontSize="16"
-            _groupHover={{
-              color: "white",
-            }}
-            as={MdCategory}
-          />
-          <Text>Tags</Text>
-        </HStack>
-        <Icon
-          as={isOpen ? FiChevronDown : FiChevronRight}
-          transition="all 0.25s"
-          transformOrigin="center"
-        />
-      </Flex>
-
-      <Collapse in={isOpen} animateOpacity>
-        <List spacing={2} pl={6} pt={2} pb={2}>
-          {isLoading && (
-            <Center>
-              <Spinner size="sm" />
-            </Center>
-          )}
-          {error && (
-            <Text color="red.500" fontSize="sm" pl={2}>
-              {error}
-            </Text>
-          )}
-          {!isLoading &&
-            !error &&
-            categories.map((category) => (
-              <ListItem key={category.id}>
-                <Link href={`/category/${category.name}`} style={{ width: "100%" }}>
-                  <Flex
-                    p={2}
-                    borderRadius="md"
-                    _hover={{
-                      bg: "purple.400",
-                      color: "white",
-                    }}
-                    cursor="pointer"
-                    justify="space-between"
-                    align="center"
-                  >
-                    <Icon as={FiChevronRight} />
-                    <Text noOfLines={1}>{category.name}</Text>
-                    <Badge
-                      fontSize="12px"
-                      opacity={0.9}
-                      flexShrink={0}
-                      ml={2}
-                      borderRadius={"full"}
-                    >
-                      {category._count?.links ?? 0}
-                    </Badge>
-                  </Flex>
-                </Link>
-              </ListItem>
-            ))}
-        </List>
-      </Collapse>
-    </Box>
-  );
-};
-
 const SidebarContent = ({ onClose, ...rest }: SidebarProps) => {
-  const { data: session, status } = useSession();
-  const isAuthenticated = status === "authenticated";
+  const router = useRouter();
+  const { categories, isLoading } = useCategories();
 
   return (
     <Box
-      as={"div"}
-      transition="3s ease"
-      bg={useColorModeValue("white", "gray.900")}
-      borderRight="1px"
-      borderRightColor={useColorModeValue("gray.200", "gray.700")}
-      w={{ base: "full", md: 60 }}
-      pos="fixed"
-      h="full"
+      w="220px"
+      h="100vh"
+      bg={T.sidebar}
+      borderRight="1px solid"
+      borderColor={T.border}
+      position="fixed"
+      top={0}
+      left={0}
+      display="flex"
+      flexDirection="column"
+      overflowY="auto"
+      zIndex={20}
       {...rest}
     >
-      <Flex h="20" alignItems="center" mx="8" justifyContent="space-between">
-        <Text fontSize="2xl" fontFamily="monospace" fontWeight="bold">
-          PocketLinks
+      {/* Logo */}
+      <Flex align="center" gap={2} px={4} pt={4} pb={3}>
+        <Box w="20px" h="20px" bg={T.green} borderRadius="5px" flexShrink={0} />
+        <Text fontWeight="700" fontSize="sm" color={T.text} letterSpacing="-0.3px">
+          pocket<Text as="span" color={T.muted} fontWeight="400">links</Text>
         </Text>
-        <CloseButton display={{ base: "flex", md: "none" }} onClick={onClose} />
+        <CloseButton
+          display={{ base: "flex", md: "none" }}
+          onClick={onClose}
+          ml="auto"
+          color={T.muted}
+          size="sm"
+        />
       </Flex>
-      {LinkItems.map((link) => {
-        // Hide "Pinned" link if user is not authenticated
-        if (link.name === "Pinned" && !isAuthenticated) {
-          return null;
-        }
-        return (
-          <NavItem key={link.name} icon={link.icon}>
-            <Link href={link.href}>{link.name}</Link>
-          </NavItem>
-        );
-      })}
 
-      {isAuthenticated && <TagSection />}
-    </Box>
-  );
-};
+      {/* Nav items */}
+      <Box px={2} mb={2}>
+        {NAV_ITEMS.map((item) => {
+          const active = item.name === "All Links"
+            ? router.pathname === "/"
+            : item.name === "Pinned"
+            ? router.pathname === "/pinned"
+            : false;
+          return (
+            <Link key={item.name} href={item.href} style={{ textDecoration: "none" }}>
+              <Flex
+                align="center"
+                justify="space-between"
+                px={3}
+                py="7px"
+                borderRadius="6px"
+                bg={active ? T.activeNavBg : "transparent"}
+                mb="1px"
+                cursor="pointer"
+                _hover={{ bg: T.activeNavBg }}
+                transition="background 0.1s"
+                role="group"
+              >
+                <Flex align="center" gap={2.5}>
+                  <Icon
+                    as={item.icon}
+                    fontSize="14px"
+                    color={active ? T.text : T.muted}
+                    _groupHover={{ color: T.text }}
+                  />
+                  <Text
+                    fontSize="sm"
+                    color={active ? T.text : T.muted}
+                    fontWeight={active ? "500" : "400"}
+                    _groupHover={{ color: T.text }}
+                  >
+                    {item.name}
+                  </Text>
+                </Flex>
+              </Flex>
+            </Link>
+          );
+        })}
+      </Box>
 
-const NavItem = ({ icon, children, ...rest }: NavItemProps) => {
-  return (
-    <Box style={{ textDecoration: "none" }} _focus={{ boxShadow: "none" }}>
-      <Flex
-        align="center"
-        p="4"
-        mx="4"
-        borderRadius="lg"
-        role="group"
-        cursor="pointer"
-        _hover={{
-          bg: "purple.500",
-          color: "white",
-        }}
-        {...rest}
-      >
-        {icon && (
-          <Icon
-            mr="4"
-            fontSize="16"
-            _groupHover={{
-              color: "white",
-            }}
-            as={icon}
-          />
-        )}
-        {children}
-      </Flex>
-    </Box>
-  );
-};
-
-const MobileNav = ({ onOpen, ...rest }: MobileProps) => {
-  const { data: session, status } = useSession();
-  const bgColorModeValue = useColorModeValue("white", "gray.900");
-  const borderBottomColor = useColorModeValue("gray.200", "gray.700");
-
-  return (
-    <Flex
-      ml={{ base: 0, md: 60 }}
-      px={{ base: 4, md: 4 }}
-      height="20"
-      alignItems="center"
-      bg={bgColorModeValue}
-      borderBottomWidth="1px"
-      borderBottomColor={borderBottomColor}
-      justifyContent={{ base: "space-between", md: "flex-end" }}
-      {...rest}
-    >
-      <IconButton
-        display={{ base: "flex", md: "none" }}
-        onClick={onOpen}
-        variant="outline"
-        aria-label="open menu"
-        icon={<FiMenu />}
-      />
-
-      <Text
-        display={{ base: "flex", md: "none" }}
-        fontSize="2xl"
-        fontFamily="monospace"
-        fontWeight="bold"
-      >
-        PocketLinks
-      </Text>
-
-      <HStack spacing={{ base: "0", md: "6" }}>
-        {status !== "authenticated" ? (
-          <Button as={Link} href="/api/auth/signin" variant="ghost">
-            Login
-          </Button>
-        ) : (
-          <>
-            <CreateLinkModal />
-            <Flex alignItems={"center"}>
-              <Menu>
-                <MenuButton
-                  py={2}
-                  transition="all 0.3s"
-                  _focus={{ boxShadow: "none" }}
-                >
-                  <HStack>
-                    <Avatar
-                      size={"sm"}
-                      src={session?.user?.image || "https://bit.ly/broken-link"}
-                    />
-                    <VStack
-                      display={{ base: "none", md: "flex" }}
-                      alignItems="flex-start"
-                      spacing="1px"
-                      ml="2"
-                    >
-                      <Text fontSize="sm">{session?.user?.name || ""} </Text>
-                      <Text fontSize="xs" color="gray.600">
-                        {session?.user?.email || ""}
-                      </Text>
-                    </VStack>
-                    <Box display={{ base: "none", md: "flex" }}>
-                      <FiChevronDown />
-                    </Box>
-                  </HStack>
-                </MenuButton>
-                <MenuList bg={bgColorModeValue} borderColor={borderBottomColor}>
-                  <MenuItem as={Link} href="/profile">
-                    Profile
-                  </MenuItem>
-                  <MenuDivider />
-                  <MenuItem onClick={() => signOut()}>Sign out</MenuItem>
-                </MenuList>
-              </Menu>
+      {/* Categories */}
+      <Box px={4} mt={2}>
+        <Text
+          fontSize="10px"
+          color={T.muted}
+          letterSpacing="0.08em"
+          textTransform="uppercase"
+          mb={2}
+        >
+          Categories
+        </Text>
+        {isLoading && <Spinner size="xs" color={T.muted} />}
+        {categories.map((cat) => (
+          <Link key={cat.id} href={`/category/${encodeURIComponent(cat.name)}`} style={{ textDecoration: "none" }}>
+            <Flex
+              align="center"
+              justify="space-between"
+              py="5px"
+              px={2}
+              borderRadius="5px"
+              cursor="pointer"
+              _hover={{ bg: T.activeNavBg }}
+              transition="background 0.1s"
+              role="group"
+            >
+              <Flex align="center" gap={2}>
+                <Icon as={MdFolderOpen} fontSize="13px" color={T.muted} _groupHover={{ color: T.text }} />
+                <Text fontSize="sm" color={T.muted} noOfLines={1} _groupHover={{ color: T.text }}>
+                  {cat.name}
+                </Text>
+              </Flex>
+              <Text fontSize="xs" color={T.muted} fontFamily="monospace">
+                {cat._count?.links ?? 0}
+              </Text>
             </Flex>
-          </>
-        )}
-      </HStack>
-    </Flex>
+          </Link>
+        ))}
+      </Box>
+    </Box>
   );
 };
 
 const SidebarWithHeader = ({ children }: { children: React.ReactNode }) => {
-  const { isOpen, onOpen, onClose } = useDisclosure();
+  const { isOpen: drawerOpen, onOpen: openDrawer, onClose: closeDrawer } = useDisclosure();
+  const { isOpen: createOpen, onOpen: openCreate, onClose: closeCreate } = useDisclosure();
+  const { data: session } = useSession();
+  const router = useRouter();
+  const [searchTerm, setSearchTerm] = useState((router.query.q as string) || "");
+
+  useEffect(() => {
+    setSearchTerm((router.query.q as string) || "");
+  }, [router.query.q]);
+
+  const runSearch = () => {
+    const trimmed = searchTerm.trim();
+    const query = trimmed ? { q: trimmed } : {};
+    router.push({ pathname: "/", query });
+  };
+
+  const userInitials = session?.user?.name
+    ? session.user.name.split(" ").map((w: string) => w[0]).join("").slice(0, 2).toUpperCase()
+    : "?";
 
   return (
-    <Box minH="100vh" bg={useColorModeValue("gray.100", "gray.900")}>
-      <SidebarContent
-        onClose={() => onClose}
-        display={{ base: "none", md: "block" }}
-      />
+    <Box minH="100vh" bg={T.bg} display="flex">
+      {/* Fixed sidebar — desktop */}
+      <SidebarContent onClose={closeDrawer} display={{ base: "none", md: "flex" }} />
+
+      {/* Mobile drawer */}
       <Drawer
-        isOpen={isOpen}
+        isOpen={drawerOpen}
         placement="left"
-        onClose={onClose}
+        onClose={closeDrawer}
         returnFocusOnClose={false}
-        onOverlayClick={onClose}
-        size="full"
+        onOverlayClick={closeDrawer}
+        size="xs"
       >
-        <DrawerContent>
-          <SidebarContent onClose={onClose} />
+        <DrawerContent bg={T.sidebar} maxW="220px">
+          <SidebarContent onClose={closeDrawer} display="flex" position="relative" w="full" h="full" />
         </DrawerContent>
       </Drawer>
-      {/* mobilenav */}
-      <MobileNav onOpen={onOpen} />
-      <Box ml={{ base: 0, md: 60 }} p="4">
-        {children}
+
+      {/* Right panel */}
+      <Box
+        ml={{ base: 0, md: "220px" }}
+        flex={1}
+        display="flex"
+        flexDirection="column"
+        minW={0}
+        minH="100vh"
+      >
+        {/* Top bar */}
+        <Flex
+          h="52px"
+          align="center"
+          px={4}
+          gap={3}
+          borderBottom="1px solid"
+          borderColor={T.border}
+          bg={T.bg}
+          flexShrink={0}
+        >
+          {/* Mobile menu toggle */}
+          <IconButton
+            display={{ base: "flex", md: "none" }}
+            onClick={openDrawer}
+            variant="ghost"
+            aria-label="open menu"
+            icon={<FiMenu />}
+            color={T.muted}
+            size="sm"
+            _hover={{ color: T.text, bg: T.surface }}
+          />
+
+          {/* Search */}
+          <Flex
+            flex={1}
+            maxW="480px"
+            align="center"
+            gap={2}
+            bg={T.surface}
+            border="1px solid"
+            borderColor={T.border}
+            borderRadius="6px"
+            px={3}
+            py="6px"
+          >
+            <Icon as={FiSearch} color={T.muted} fontSize="13px" flexShrink={0} />
+            <Input
+              value={searchTerm}
+              onChange={(e) => setSearchTerm(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === "Enter") runSearch();
+              }}
+              placeholder="search links, tags, domains…"
+              variant="unstyled"
+              fontSize="sm"
+              color={T.text}
+              flex={1}
+              _placeholder={{ color: T.muted }}
+            />
+          </Flex>
+
+          {/* Right actions */}
+          <Flex align="center" gap={2} ml="auto">
+            <Button
+              onClick={openCreate}
+              bg={T.green}
+              color="#0b0b0b"
+              fontWeight="700"
+              size="sm"
+              borderRadius="6px"
+              fontSize="sm"
+              px={3}
+              leftIcon={<FiPlus strokeWidth={3} />}
+              _hover={{ bg: "#a3e635" }}
+              transition="background 0.15s"
+              flexShrink={0}
+            >
+              Add link
+            </Button>
+
+            <Menu>
+              <MenuButton>
+                <Flex
+                  w="30px"
+                  h="30px"
+                  borderRadius="full"
+                  bg="#1a2e05"
+                  align="center"
+                  justify="center"
+                  cursor="pointer"
+                  border="1px solid"
+                  borderColor={T.border}
+                  _hover={{ borderColor: T.green }}
+                  transition="border-color 0.15s"
+                >
+                  <Text fontSize="10px" color={T.green} fontWeight="700">
+                    {userInitials}
+                  </Text>
+                </Flex>
+              </MenuButton>
+              <MenuList bg={T.surface} borderColor={T.border} minW="160px" py={1}>
+                <MenuItem
+                  as={Link}
+                  href="/profile"
+                  bg="transparent"
+                  color={T.text}
+                  fontSize="sm"
+                  _hover={{ bg: T.activeNavBg }}
+                >
+                  Profile
+                </MenuItem>
+                <MenuDivider borderColor={T.border} />
+                <MenuItem
+                  onClick={() => signOut()}
+                  bg="transparent"
+                  color={T.muted}
+                  fontSize="sm"
+                  _hover={{ bg: T.activeNavBg, color: T.text }}
+                >
+                  Sign out
+                </MenuItem>
+              </MenuList>
+            </Menu>
+          </Flex>
+        </Flex>
+
+        {/* Page content */}
+        <Box flex={1} overflowY="auto">
+          {children}
+        </Box>
       </Box>
+
+      {/* Create link modal — controlled by top bar button */}
+      <CreateLinkModal isOpen={createOpen} onClose={closeCreate} />
     </Box>
   );
 };

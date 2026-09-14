@@ -7,7 +7,7 @@ interface BasicLayoutProps {
 
 export default function BasicLayout({ children }: BasicLayoutProps) {
   return (
-    <Box minH="100vh" bg="gray.50">
+    <Box minH="100vh" bg="#0b0b0b">
       {children}
     </Box>
   );

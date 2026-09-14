@@ -20,6 +20,7 @@ import { useEffect, useState } from "react";
 import { createLinkValidationSchema } from "@/utils/validationSchemas";
 import { useEditLink } from "@/hooks/useEditLink";
 import { SerializedLink } from "@/types/types";
+import { onCategoryChanged } from "@/utils/categoryEvents";
 
 interface EditLinkModalProps {
   link: SerializedLink | null;
@@ -55,6 +56,7 @@ export default function EditLinkModal({
       }
     };
     fetchCategories();
+    return onCategoryChanged(fetchCategories);
   }, []);
 
   if (!link) return null;

@@ -1,5 +1,10 @@
 ﻿import ProfilePage from "@/containers/Profile/Profile";
+import DashboardLayout from "@/layouts/DashboardLayout";
 
-export default function Profile() {
+function Profile() {
   return <ProfilePage />;
 }
+
+Profile.Layout = DashboardLayout;
+
+export default Profile;

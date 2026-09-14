@@ -1,7 +1,8 @@
 import { NextApiRequest, NextApiResponse } from "next";
-import { getServerSession } from "next-auth/next";
-import { authOptions } from "@/pages/api/auth/[...nextauth]";
 import prisma from "@/lib/prisma";
+import { getAuthUser } from "@/utils/apiAuth";
+
+const MAX_DESCRIPTION_LENGTH = 200;
 
 export default async function handler(
   req: NextApiRequest,
@@ -11,9 +12,9 @@ export default async function handler(
     return res.status(405).json({ message: "Method Not Allowed" });
   }
 
-  const session = await getServerSession(req, res, authOptions);
+  const user = await getAuthUser(req, res);
 
-  if (!session?.user?.email) {
+  if (!user) {
     return res.status(401).json({ message: "Unauthorized" });
   }
 
@@ -27,7 +28,7 @@ export default async function handler(
       const link = await prisma.link.findFirst({
         where: {
           id,
-          user: { email: session.user.email },
+          userId: user.id,
         },
       });
 
@@ -55,7 +56,7 @@ export default async function handler(
     const link = await prisma.link.findFirst({
       where: {
         id,
-        user: { email: session.user.email },
+        userId: user.id,
       },
     });
 
@@ -72,7 +73,8 @@ export default async function handler(
     } = {};
 
     if (body.title !== undefined) updateData.title = body.title;
-    if (body.description !== undefined) updateData.description = body.description;
+    if (body.description !== undefined)
+      updateData.description = body.description.slice(0, MAX_DESCRIPTION_LENGTH);
     if (body.url !== undefined) updateData.url = body.url;
     if (body.categoryId !== undefined) updateData.categoryId = body.categoryId || null;
     if (body.pinned !== undefined) updateData.pinned = body.pinned;

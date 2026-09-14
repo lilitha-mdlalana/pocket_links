@@ -1,7 +1,9 @@
 import { NextApiRequest, NextApiResponse } from "next";
-import { getServerSession } from "next-auth/next";
-import { authOptions } from "@/pages/api/auth/[...nextauth]";
+import { Prisma } from "@prisma/client";
 import prisma from "@/lib/prisma";
+import { getAuthUser } from "@/utils/apiAuth";
+
+const MAX_DESCRIPTION_LENGTH = 200;
 
 export default async function handler(
   req: NextApiRequest,
@@ -11,9 +13,8 @@ export default async function handler(
     return res.status(405).json({ message: "Method Not Allowed" });
   }
 
-  const session = await getServerSession(req, res, authOptions);
-
-  if (!session || !session.user?.email) {
+  const user = await getAuthUser(req, res);
+  if (!user) {
     return res.status(401).json({ message: "Unauthorized" });
   }
 
@@ -23,16 +24,15 @@ export default async function handler(
     const result = await prisma.link.create({
       data: {
         title,
-        description,
+        description:
+          typeof description === "string"
+            ? description.slice(0, MAX_DESCRIPTION_LENGTH)
+            : description,
         url,
-        category: {
-          connect: {
-            id: categoryId,
-          },
-        },
+        ...(categoryId ? { category: { connect: { id: categoryId } } } : {}),
         user: {
           connect: {
-            email: session.user.email,
+            id: user.id,
           },
         },
       },
@@ -40,6 +40,12 @@ export default async function handler(
 
     return res.status(200).json(result);
   } catch (error) {
+    if (
+      error instanceof Prisma.PrismaClientKnownRequestError &&
+      error.code === "P2002"
+    ) {
+      return res.status(409).json({ message: "Link already saved" });
+    }
     console.error("Failed to create link:", error);
     return res.status(500).json({ message: "Internal Server Error" });
   }

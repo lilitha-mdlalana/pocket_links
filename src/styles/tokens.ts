@@ -1,0 +1,15 @@
+export const T = {
+  bg: "#0b0b0b",
+  sidebar: "#0d0d0d",
+  surface: "#141414",
+  surfaceHover: "#1a1a1a",
+  rowHover: "#111111",
+  activeNavBg: "#1a1a1a",
+  border: "#1f1f1f",
+  borderHover: "#2a2a2a",
+  text: "#f0f0f0",
+  muted: "#6b7280",
+  green: "#84cc16",
+  greenDim: "#1a2e05",
+  danger: "#ef4444",
+};
