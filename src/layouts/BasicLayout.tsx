@@ -1,5 +1,6 @@
 ﻿import { ReactNode } from "react";
 import { Box } from "@chakra-ui/react";
+import { T } from "@/styles/tokens";
 
 interface BasicLayoutProps {
   children: ReactNode;
@@ -7,7 +8,7 @@ interface BasicLayoutProps {
 
 export default function BasicLayout({ children }: BasicLayoutProps) {
   return (
-    <Box minH="100vh" bg="#0b0b0b">
+    <Box minH="100vh" bg={T.bg}>
       {children}
     </Box>
   );

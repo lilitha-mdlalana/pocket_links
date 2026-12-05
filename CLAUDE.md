@@ -23,7 +23,7 @@ No test suite exists yet.
 ```
 POSTGRES_PRISMA_URL        # pooled connection (Prisma runtime)
 POSTGRES_URL_NON_POOLING   # direct connection (migrations)
-GITHUB_ID                  # OAuth app client ID
+GITHUB_CLIENT_ID           # OAuth app client ID (GITHUB_ID also accepted)
 GITHUB_CLIENT_SECRET       # OAuth app client secret
 NEXTAUTH_SECRET            # JWT signing secret
 NEXTAUTH_URL               # canonical URL (e.g. http://localhost:3000)

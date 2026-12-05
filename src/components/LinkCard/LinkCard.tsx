@@ -2,8 +2,11 @@ import { Box, Flex, IconButton, Menu, MenuButton, MenuList, MenuItem, Text } fro
 import { FiMoreVertical } from "react-icons/fi";
 import { MdEdit, MdPushPin, MdOpenInNew, MdDelete } from "react-icons/md";
 import { useState } from "react";
-import { T } from "@/styles/tokens";
-import { getInitials, getAvatarColor, getDomain, formatDate } from "@/utils/linkHelpers";
+import { T, type Tint } from "@/styles/tokens";
+import Mark from "@/components/Brand/Mark";
+import { coarseTarget, focusRing, revealStyles } from "@/styles/interaction";
+import { getInitials, getAvatarColor, getDomain, formatDate, getReadableTextColor } from "@/utils/linkHelpers";
+import NextLink from "next/link";
 
 interface LinkCardProps {
   title: string;
@@ -16,21 +19,76 @@ interface LinkCardProps {
   onEdit: () => void;
   onPin: () => void;
   onDelete?: () => void;
-  onArchive?: () => void;
-  onCategoryClick?: () => void;
+  /** Where the category chip links to. Leave out to hide the chip (e.g. on that category's own page). */
+  categoryHref?: string;
+  /** Disables the pin button while a pin request is running. */
+  isPinBusy?: boolean;
+  /** The category's tint, for its tag. */
+  tint?: Tint;
+}
+
+function TitleLink({
+  linkUrl,
+  title,
+  domain,
+  meta,
+  titleLines = 1,
+  hint,
+  marked = false,
+  ...rest
+}: {
+  linkUrl: string;
+  title: string;
+  domain: string;
+  /** Extra details shown after the domain only where the row hides their columns. */
+  meta?: React.ReactNode;
+  /** Lines the title may wrap to: one in rows, two on grid covers. */
+  titleLines?: number;
+  /** Shown on hover. Rows have no description column, so it lives here. */
+  hint?: string;
+  /** Pinned links wear the highlighter on their title. */
+  marked?: boolean;
+} & React.ComponentProps<typeof Flex>) {
+  return (
+    <Flex
+      as="a"
+      href={linkUrl}
+      target="_blank"
+      rel="noopener noreferrer"
+      align="center"
+      gap={3}
+      minW={0}
+      borderRadius="6px"
+      _focusVisible={focusRing}
+      sx={{ "&:hover .link-title": { textDecoration: "underline", textUnderlineOffset: "3px" } }}
+      {...rest}
+    >
+      <FaviconAvatar linkUrl={linkUrl} title={title} />
+      <Box minW={0} overflow="hidden">
+        <Text className="link-title" fontSize="sm" fontWeight="600" color={T.text} noOfLines={titleLines} title={hint || title}>
+          {marked ? <Mark>{title}</Mark> : title}
+        </Text>
+        <Text fontSize="xs" color={T.muted} noOfLines={1}>
+          {domain}
+          {meta}
+        </Text>
+      </Box>
+    </Flex>
+  );
 }
 
 function FaviconAvatar({ linkUrl, title }: { linkUrl: string; title: string }) {
   const [imgError, setImgError] = useState(false);
   const initials = getInitials(title || "?");
   const avatarColor = getAvatarColor(title || "?");
+  const domain = getDomain(linkUrl);
 
   return (
     <Flex
       w="32px"
       h="32px"
       borderRadius="6px"
-      bg={imgError ? avatarColor : "#1a1a1a"}
+      bg={imgError ? avatarColor : T.surfaceHover}
       border="1px solid"
       borderColor={T.border}
       align="center"
@@ -40,7 +98,7 @@ function FaviconAvatar({ linkUrl, title }: { linkUrl: string; title: string }) {
     >
       {!imgError ? (
         <img
-          src={`https://www.google.com/s2/favicons?sz=64&domain_url=${linkUrl}`}
+          src={`https://www.google.com/s2/favicons?sz=64&domain=${encodeURIComponent(domain)}`}
           alt=""
           width="18"
           height="18"
@@ -48,7 +106,7 @@ function FaviconAvatar({ linkUrl, title }: { linkUrl: string; title: string }) {
           style={{ borderRadius: "2px" }}
         />
       ) : (
-        <Text fontSize="11px" fontWeight="700" color="white" lineHeight={1}>
+        <Text fontSize="11px" fontWeight="700" color={getReadableTextColor(avatarColor)} lineHeight={1}>
           {initials}
         </Text>
       )}
@@ -62,27 +120,36 @@ function ActionsMenu({
   onPin,
   onEdit,
   onDelete,
-}: Pick<LinkCardProps, "linkUrl" | "isPinned" | "onPin" | "onEdit" | "onDelete">) {
+  isPinBusy,
+}: Pick<LinkCardProps, "linkUrl" | "isPinned" | "onPin" | "onEdit" | "onDelete" | "isPinBusy">) {
   return (
     <Flex align="center" gap={0.5}>
       <IconButton
-        aria-label={isPinned ? "Unpin" : "Pin"}
+        aria-label={isPinned ? "Unpin link" : "Pin link"}
+        aria-pressed={isPinned}
+        title={isPinned ? "Pinned. Click to unpin" : "Pin"}
         icon={<MdPushPin />}
         size="xs"
         variant="ghost"
-        color={isPinned ? T.green : T.muted}
-        _hover={{ color: T.text, bg: T.surface }}
+        color={isPinned ? T.text : T.muted}
+        _hover={{ color: T.text, bg: T.surfaceHover }}
         onClick={onPin}
+        isDisabled={isPinBusy}
+        _disabled={{ opacity: 0.5, cursor: "progress" }}
+        _focusVisible={focusRing}
+        sx={{ ...revealStyles(isPinned), ...coarseTarget }}
       />
       <Menu>
         <MenuButton
           as={IconButton}
-          aria-label="More options"
+          aria-label="More actions"
           icon={<FiMoreVertical />}
           size="xs"
           variant="ghost"
           color={T.muted}
-          _hover={{ color: T.text, bg: T.surface }}
+          _hover={{ color: T.text, bg: T.surfaceHover }}
+          _focusVisible={focusRing}
+          sx={coarseTarget}
         />
         <MenuList bg={T.surface} borderColor={T.border} minW="150px" py={1}>
           <MenuItem
@@ -91,7 +158,7 @@ function ActionsMenu({
             bg="transparent"
             color={T.text}
             fontSize="sm"
-            _hover={{ bg: "#1f1f1f" }}
+            _hover={{ bg: T.surfaceHover }}
           >
             Open
           </MenuItem>
@@ -101,7 +168,7 @@ function ActionsMenu({
             bg="transparent"
             color={T.text}
             fontSize="sm"
-            _hover={{ bg: "#1f1f1f" }}
+            _hover={{ bg: T.surfaceHover }}
           >
             Edit
           </MenuItem>
@@ -109,15 +176,43 @@ function ActionsMenu({
             icon={<MdDelete />}
             onClick={() => onDelete?.()}
             bg="transparent"
-            color="#ef4444"
+            color={T.danger}
             fontSize="sm"
-            _hover={{ bg: "#1f1f1f" }}
+            _hover={{ bg: T.surfaceHover }}
           >
             Delete
           </MenuItem>
         </MenuList>
       </Menu>
     </Flex>
+  );
+}
+
+// The category as a pastel tag, linking to its page.
+function CategoryTag({ name, href, tint }: { name: string; href: string; tint?: Tint }) {
+  return (
+    <Text
+      as={NextLink}
+      href={href}
+      display="inline-block"
+      maxW="full"
+      overflow="hidden"
+      textOverflow="ellipsis"
+      whiteSpace="nowrap"
+      verticalAlign="middle"
+      fontSize="12px"
+      fontWeight="500"
+      lineHeight="18px"
+      px="8px"
+      bg={tint?.fill ?? T.accentSoft}
+      color={tint?.text ?? T.text}
+      borderRadius="3px 7px 3px 7px"
+      _hover={{ textDecoration: "underline" }}
+      _focusVisible={focusRing}
+      sx={{ "@media (pointer: coarse)": { lineHeight: "28px" } }}
+    >
+      {name}
+    </Text>
   );
 }
 
@@ -132,159 +227,135 @@ export const LinkCard = ({
   onEdit,
   onPin,
   onDelete,
-  onCategoryClick,
+  categoryHref,
+  isPinBusy = false,
+  tint,
 }: LinkCardProps) => {
   const domain = getDomain(linkUrl);
   const date = createdAt ? formatDate(createdAt) : "";
 
   if (variant === "grid") {
     return (
-      <Box
+      <Flex
+        direction="column"
         bg={T.surface}
         border="1px solid"
         borderColor={T.border}
-        borderRadius="10px"
+        borderRadius="7px"
         p={4}
-        _hover={{ borderColor: "#2a2a2a" }}
+        _hover={{ borderColor: T.borderHover }}
         transition="border-color 0.15s"
         role="group"
         h="full"
-        display="flex"
-        flexDirection="column"
       >
-        <Flex gap={2.5} align="center" mb={3} justify="space-between">
-          <Flex align="center" gap={2.5} overflow="hidden" flex={1}>
-            <FaviconAvatar linkUrl={linkUrl} title={title} />
-            <Box overflow="hidden">
-              <Text fontSize="sm" fontWeight="600" color={T.text} noOfLines={1}>
-                {title}
-              </Text>
-              <Text fontSize="xs" color={T.muted} noOfLines={1}>
-                {domain}
-              </Text>
-            </Box>
-          </Flex>
-          <Box
-            opacity={0}
-            _groupHover={{ opacity: 1 }}
-            transition="opacity 0.15s"
-            flexShrink={0}
-          >
+        <Flex gap={2.5} align="flex-start" mb={3} justify="space-between">
+          <Box flex={1} minW={0}>
+            <TitleLink linkUrl={linkUrl} title={title} domain={domain} titleLines={2} marked={isPinned} />
+          </Box>
+          <Box flexShrink={0}>
             <ActionsMenu
               linkUrl={linkUrl}
               isPinned={isPinned}
               onPin={onPin}
               onEdit={onEdit}
               onDelete={onDelete}
+              isPinBusy={isPinBusy}
             />
           </Box>
         </Flex>
 
-        <Text fontSize="sm" color={T.muted} noOfLines={3} flex={1} mb={3}>
-          {description || "No description"}
+        <Text fontSize="sm" color={T.muted} noOfLines={3} flex={1} mb={4}>
+          {description}
         </Text>
 
-        <Flex align="center" justify="space-between">
-          <Box
-            px="8px"
-            py="2px"
-            border="1px solid"
-            borderColor={T.border}
-            borderRadius="4px"
-            cursor={onCategoryClick ? "pointer" : "default"}
-            onClick={onCategoryClick}
-            _hover={onCategoryClick ? { borderColor: "#84cc16" } : undefined}
-            transition="border-color 0.15s"
-          >
-            <Text fontSize="11px" color={T.muted}>
-              {category}
-            </Text>
-          </Box>
-          <Text fontSize="xs" color={T.muted} fontFamily="monospace">
+        <Flex align="center" justify="space-between" gap={3}>
+          <Box minW={0}>{category && categoryHref && <CategoryTag name={category} href={categoryHref} tint={tint} />}</Box>
+          <Text fontSize="xs" color={T.muted} fontFamily="mono" flexShrink={0}>
             {date}
           </Text>
         </Flex>
-      </Box>
+      </Flex>
     );
   }
 
   return (
     <Flex
       align="center"
-      px={4}
+      gap={3}
+      px={{ base: 4, md: 6 }}
       py="10px"
       borderBottom="1px solid"
       borderColor={T.border}
-      gap={3}
       bg={T.bg}
       _hover={{ bg: T.rowHover }}
       transition="background 0.1s"
       role="group"
     >
-      <FaviconAvatar linkUrl={linkUrl} title={title} />
-
-      <Box w={{ base: "120px", md: "160px" }} flexShrink={0} overflow="hidden">
-        <Text fontSize="sm" fontWeight="600" color={T.text} noOfLines={1}>
-          {title}
-        </Text>
-        <Text fontSize="xs" color={T.muted} noOfLines={1}>
-          {domain}
-        </Text>
-      </Box>
-
-      <Text
-        fontSize="sm"
-        color={T.muted}
+      <TitleLink
+        linkUrl={linkUrl}
+        title={title}
+        domain={domain}
+        hint={description ? `${title}\n${description}` : title}
+        marked={isPinned}
         flex={1}
-        noOfLines={1}
-        overflow="hidden"
-        display={{ base: "none", md: "block" }}
-      >
-        {description}
-      </Text>
+        minW={0}
+        meta={
+          <>
+            {category && categoryHref && (
+              <Box as="span" display={{ base: "inline", sm: "none" }}>
+                {" "}
+                <Box
+                  as="span"
+                  ml="4px"
+                  px="6px"
+                  fontSize="11px"
+                  fontWeight="500"
+                  bg={tint?.fill ?? T.accentSoft}
+                  color={tint?.text ?? T.text}
+                  borderRadius="3px 7px 3px 7px"
+                  whiteSpace="nowrap"
+                >
+                  {category}
+                </Box>
+              </Box>
+            )}
+            {date && (
+              <Box as="span" display={{ base: "inline", lg: "none" }}>
+                {" · "}
+                {date}
+              </Box>
+            )}
+          </>
+        }
+      />
 
-      <Box
-        px="8px"
-        py="2px"
-        border="1px solid"
-        borderColor={T.border}
-        borderRadius="4px"
-        flexShrink={0}
-        display={{ base: "none", sm: "block" }}
-        cursor={onCategoryClick ? "pointer" : "default"}
-        onClick={onCategoryClick}
-        _hover={onCategoryClick ? { borderColor: "#84cc16" } : undefined}
-        transition="border-color 0.15s"
-      >
-        <Text fontSize="11px" color={T.muted}>
-          {category}
-        </Text>
-      </Box>
+      {categoryHref && (
+        <Box w="132px" flexShrink={0} display={{ base: "none", sm: "block" }}>
+          {category && <CategoryTag name={category} href={categoryHref} tint={tint} />}
+        </Box>
+      )}
 
       <Text
         fontSize="xs"
         color={T.muted}
-        fontFamily="monospace"
+        fontFamily="mono"
         flexShrink={0}
-        w="64px"
+        minW="64px"
+        whiteSpace="nowrap"
         textAlign="right"
         display={{ base: "none", lg: "block" }}
       >
         {date}
       </Text>
 
-      <Box
-        flexShrink={0}
-        opacity={0}
-        _groupHover={{ opacity: 1 }}
-        transition="opacity 0.15s"
-      >
+      <Box flexShrink={0}>
         <ActionsMenu
           linkUrl={linkUrl}
           isPinned={isPinned}
           onPin={onPin}
           onEdit={onEdit}
           onDelete={onDelete}
+          isPinBusy={isPinBusy}
         />
       </Box>
     </Flex>

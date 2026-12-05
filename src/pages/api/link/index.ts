@@ -2,6 +2,7 @@ import { NextApiRequest, NextApiResponse } from "next";
 import { Prisma } from "@prisma/client";
 import prisma from "@/lib/prisma";
 import { getAuthUser } from "@/utils/apiAuth";
+import { ownsCategory, parseHttpUrl } from "@/utils/linkValidation";
 
 const MAX_DESCRIPTION_LENGTH = 200;
 
@@ -18,12 +19,33 @@ export default async function handler(
     return res.status(401).json({ message: "Unauthorized" });
   }
 
-  const { title, description, url, categoryId } = req.body;
+  const { title, description, url: rawUrl, categoryId } = req.body;
+
+  if (!rawUrl || typeof rawUrl !== "string") {
+    return res.status(400).json({ message: "A URL is required" });
+  }
+  const url = parseHttpUrl(rawUrl);
+  if (!url) {
+    return res.status(400).json({ message: "Enter a web address that starts with http:// or https://" });
+  }
+  if (categoryId !== undefined && categoryId !== null && categoryId !== "") {
+    if (typeof categoryId !== "string" || !(await ownsCategory(user.id, categoryId))) {
+      return res.status(400).json({ message: "Category not found" });
+    }
+  }
+
+  // Title is optional: fall back to the site's domain.
+  let fallbackTitle = url;
+  try {
+    fallbackTitle = new URL(url).hostname.replace(/^www\./, "");
+  } catch {}
+  const finalTitle =
+    typeof title === "string" && title.trim() ? title.trim() : fallbackTitle;
 
   try {
     const result = await prisma.link.create({
       data: {
-        title,
+        title: finalTitle,
         description:
           typeof description === "string"
             ? description.slice(0, MAX_DESCRIPTION_LENGTH)

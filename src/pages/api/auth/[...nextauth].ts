@@ -11,7 +11,7 @@ export default authHandler;
 export const authOptions: NextAuthOptions = {
   providers: [
     GitHubProvider({
-      clientId: process.env.GITHUB_ID || "",
+      clientId: process.env.GITHUB_CLIENT_ID || process.env.GITHUB_ID || "",
       clientSecret: process.env.GITHUB_CLIENT_SECRET || "",
     }),
   ],

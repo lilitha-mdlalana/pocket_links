@@ -1,0 +1,866 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-05T18:14:21Z",
+  "title": "Design System: Pocket Links",
+  "extensions": {
+    "colorMeta": {
+      "paper": {
+        "role": "neutral",
+        "displayName": "Paper",
+        "canonical": "#f7f5ef",
+        "tonalRamp": [
+          "#2e2a1f",
+          "#554d34",
+          "#807247",
+          "#ab9759",
+          "#bbae86",
+          "#cec7b0",
+          "#e2dfd5",
+          "#f4f3f0"
+        ]
+      },
+      "paper-sidebar": {
+        "role": "neutral",
+        "displayName": "Paper Sidebar",
+        "canonical": "#f2efe7",
+        "tonalRamp": [
+          "#2d2920",
+          "#544c36",
+          "#7d6f4a",
+          "#a7935d",
+          "#b8ab89",
+          "#cdc5b2",
+          "#e1ded5",
+          "#f4f3f1"
+        ]
+      },
+      "paper-sheet": {
+        "role": "neutral",
+        "displayName": "Paper Sheet",
+        "canonical": "#fffdf8",
+        "tonalRamp": [
+          "#3c3010",
+          "#775a13",
+          "#ba880d",
+          "#feb707",
+          "#f0c351",
+          "#ecd293",
+          "#f0e4c7",
+          "#f8f5ec"
+        ]
+      },
+      "paper-hover": {
+        "role": "neutral",
+        "displayName": "Paper Hover",
+        "canonical": "#ece9e0",
+        "tonalRamp": [
+          "#2c2921",
+          "#514b39",
+          "#786e4f",
+          "#a09164",
+          "#b4aa8e",
+          "#cac5b5",
+          "#e0ded6",
+          "#f4f3f1"
+        ]
+      },
+      "paper-row-hover": {
+        "role": "neutral",
+        "displayName": "Paper Row Hover",
+        "canonical": "#f0ede5",
+        "tonalRamp": [
+          "#2c2920",
+          "#524b37",
+          "#7b6e4c",
+          "#a39161",
+          "#b6aa8b",
+          "#cbc5b3",
+          "#e1ded6",
+          "#f4f3f1"
+        ]
+      },
+      "hairline": {
+        "role": "neutral",
+        "displayName": "Hairline",
+        "canonical": "#dedad0",
+        "tonalRamp": [
+          "#2a2822",
+          "#4e493c",
+          "#736a54",
+          "#988b6c",
+          "#afa793",
+          "#c7c3b7",
+          "#dfddd8",
+          "#f3f3f1"
+        ]
+      },
+      "hairline-strong": {
+        "role": "neutral",
+        "displayName": "Hairline Strong",
+        "canonical": "#c9c4b8",
+        "tonalRamp": [
+          "#292723",
+          "#4c483e",
+          "#6f6858",
+          "#938971",
+          "#aba596",
+          "#c5c2b9",
+          "#dedcd9",
+          "#f3f3f1"
+        ]
+      },
+      "field-outline": {
+        "role": "neutral",
+        "displayName": "Field Outline",
+        "canonical": "#8a867c",
+        "tonalRamp": [
+          "#282725",
+          "#484642",
+          "#69665e",
+          "#89857b",
+          "#a5a39c",
+          "#c2c0bd",
+          "#dcdcda",
+          "#f3f2f2"
+        ]
+      },
+      "field-outline-hover": {
+        "role": "neutral",
+        "displayName": "Field Outline Hover",
+        "canonical": "#6e6a61",
+        "tonalRamp": [
+          "#282725",
+          "#484642",
+          "#69665e",
+          "#8a857a",
+          "#a6a39c",
+          "#c2c0bc",
+          "#dddcda",
+          "#f3f2f2"
+        ]
+      },
+      "ink": {
+        "role": "primary",
+        "displayName": "Ink",
+        "canonical": "#1c1b19",
+        "tonalRamp": [
+          "#282725",
+          "#484642",
+          "#68655f",
+          "#89847b",
+          "#a5a29c",
+          "#c2c0bd",
+          "#dcdcda",
+          "#f3f2f2"
+        ]
+      },
+      "ink-hover": {
+        "role": "primary",
+        "displayName": "Ink Hover",
+        "canonical": "#3a3833",
+        "tonalRamp": [
+          "#282725",
+          "#484642",
+          "#69665e",
+          "#8a857a",
+          "#a6a39c",
+          "#c2c0bc",
+          "#dddcda",
+          "#f3f2f2"
+        ]
+      },
+      "ink-muted": {
+        "role": "neutral",
+        "displayName": "Ink Muted",
+        "canonical": "#66635b",
+        "tonalRamp": [
+          "#282725",
+          "#484642",
+          "#68665f",
+          "#89857b",
+          "#a5a39c",
+          "#c2c0bd",
+          "#dcdcda",
+          "#f3f2f2"
+        ]
+      },
+      "ink-soft": {
+        "role": "neutral",
+        "displayName": "Ink Soft",
+        "canonical": "#ebe7dc",
+        "tonalRamp": [
+          "#2c2920",
+          "#524b37",
+          "#7b6e4c",
+          "#a49260",
+          "#b6ab8b",
+          "#cbc5b3",
+          "#e1ded6",
+          "#f4f3f1"
+        ]
+      },
+      "highlighter": {
+        "role": "secondary",
+        "displayName": "Highlighter",
+        "canonical": "#ffe14d",
+        "tonalRamp": [
+          "#3c3510",
+          "#776613",
+          "#ba9d0d",
+          "#fed407",
+          "#f0d551",
+          "#ecdd93",
+          "#f0e9c7",
+          "#f8f6ec"
+        ]
+      },
+      "danger": {
+        "role": "neutral",
+        "displayName": "Danger",
+        "canonical": "#b3261e",
+        "tonalRamp": [
+          "#361816",
+          "#682521",
+          "#a12d26",
+          "#da332a",
+          "#d96e68",
+          "#dfa39f",
+          "#eacecd",
+          "#f6efee"
+        ]
+      },
+      "danger-fill-hover": {
+        "role": "neutral",
+        "displayName": "Danger Fill Hover",
+        "canonical": "#8f1d17",
+        "tonalRamp": [
+          "#361816",
+          "#692421",
+          "#a22b25",
+          "#db3229",
+          "#da6d67",
+          "#e0a29f",
+          "#eacecd",
+          "#f6eeee"
+        ]
+      },
+      "warning": {
+        "role": "neutral",
+        "displayName": "Warning",
+        "canonical": "#8a5a00",
+        "tonalRamp": [
+          "#3c2d10",
+          "#775413",
+          "#ba7e0d",
+          "#fea807",
+          "#f0b951",
+          "#eccd93",
+          "#f0e1c7",
+          "#f8f4ec"
+        ]
+      },
+      "success": {
+        "role": "neutral",
+        "displayName": "Success",
+        "canonical": "#23744b",
+        "tonalRamp": [
+          "#1a3226",
+          "#2a6045",
+          "#359263",
+          "#40c481",
+          "#76cba0",
+          "#a7d7bf",
+          "#d0e6db",
+          "#eff5f2"
+        ]
+      },
+      "night-paper": {
+        "role": "neutral",
+        "displayName": "Night Paper",
+        "canonical": "#171614",
+        "tonalRamp": [
+          "#282725",
+          "#484641",
+          "#69655d",
+          "#8b8579",
+          "#a6a39b",
+          "#c2c0bc",
+          "#dddcda",
+          "#f3f2f2"
+        ]
+      },
+      "night-sidebar": {
+        "role": "neutral",
+        "displayName": "Night Sidebar",
+        "canonical": "#131210",
+        "tonalRamp": [
+          "#282724",
+          "#494641",
+          "#6b665c",
+          "#8d8677",
+          "#a7a39a",
+          "#c3c1bb",
+          "#dddcda",
+          "#f3f2f2"
+        ]
+      },
+      "night-sheet": {
+        "role": "neutral",
+        "displayName": "Night Sheet",
+        "canonical": "#1f1d1a",
+        "tonalRamp": [
+          "#282724",
+          "#494640",
+          "#6b655c",
+          "#8d8477",
+          "#a8a29a",
+          "#c3c0bb",
+          "#dddcda",
+          "#f3f2f2"
+        ]
+      },
+      "night-hover": {
+        "role": "neutral",
+        "displayName": "Night Hover",
+        "canonical": "#2a2824",
+        "tonalRamp": [
+          "#282725",
+          "#494641",
+          "#6a665d",
+          "#8c8579",
+          "#a7a39b",
+          "#c3c0bc",
+          "#dddcda",
+          "#f3f2f2"
+        ]
+      },
+      "night-row-hover": {
+        "role": "neutral",
+        "displayName": "Night Row Hover",
+        "canonical": "#1d1b18",
+        "tonalRamp": [
+          "#282724",
+          "#4a4640",
+          "#6c655b",
+          "#8e8476",
+          "#a8a299",
+          "#c3c0bb",
+          "#dddcd9",
+          "#f3f2f2"
+        ]
+      },
+      "night-hairline": {
+        "role": "neutral",
+        "displayName": "Night Hairline",
+        "canonical": "#2e2b27",
+        "tonalRamp": [
+          "#282724",
+          "#494541",
+          "#6b645c",
+          "#8c8478",
+          "#a7a29a",
+          "#c3c0bc",
+          "#dddcda",
+          "#f3f2f2"
+        ]
+      },
+      "night-hairline-strong": {
+        "role": "neutral",
+        "displayName": "Night Hairline Strong",
+        "canonical": "#3d3a34",
+        "tonalRamp": [
+          "#282724",
+          "#494641",
+          "#6a665d",
+          "#8c8578",
+          "#a7a39a",
+          "#c3c0bc",
+          "#dddcda",
+          "#f3f2f2"
+        ]
+      },
+      "night-field-outline": {
+        "role": "neutral",
+        "displayName": "Night Field Outline",
+        "canonical": "#7b776d",
+        "tonalRamp": [
+          "#282725",
+          "#484642",
+          "#69665e",
+          "#89857b",
+          "#a5a39c",
+          "#c2c0bd",
+          "#dddcda",
+          "#f3f2f2"
+        ]
+      },
+      "night-field-outline-hover": {
+        "role": "neutral",
+        "displayName": "Night Field Outline Hover",
+        "canonical": "#9a958a",
+        "tonalRamp": [
+          "#282725",
+          "#494641",
+          "#6a665d",
+          "#8b8579",
+          "#a6a39b",
+          "#c3c0bc",
+          "#dddcda",
+          "#f3f2f2"
+        ]
+      },
+      "night-type": {
+        "role": "primary",
+        "displayName": "Night Type",
+        "canonical": "#eeebe3",
+        "tonalRamp": [
+          "#2c2921",
+          "#514a39",
+          "#796d4e",
+          "#a09064",
+          "#b4a98d",
+          "#cac4b4",
+          "#e0ded6",
+          "#f4f3f1"
+        ]
+      },
+      "night-muted": {
+        "role": "neutral",
+        "displayName": "Night Muted",
+        "canonical": "#a6a297",
+        "tonalRamp": [
+          "#282725",
+          "#494741",
+          "#6a675d",
+          "#8c8778",
+          "#a7a49a",
+          "#c3c1bc",
+          "#dddcda",
+          "#f3f2f2"
+        ]
+      },
+      "night-rule": {
+        "role": "neutral",
+        "displayName": "Night Rule",
+        "canonical": "#8a867c",
+        "tonalRamp": [
+          "#282725",
+          "#484642",
+          "#68665f",
+          "#89857b",
+          "#a5a39c",
+          "#c2c0bd",
+          "#dcdcda",
+          "#f3f2f2"
+        ]
+      },
+      "night-highlighter": {
+        "role": "secondary",
+        "displayName": "Night Highlighter",
+        "canonical": "#f0cf3a",
+        "tonalRamp": [
+          "#393213",
+          "#70601a",
+          "#ae9319",
+          "#ecc618",
+          "#e5cc5c",
+          "#e6d899",
+          "#ede6ca",
+          "#f7f5ed"
+        ]
+      },
+      "night-danger": {
+        "role": "neutral",
+        "displayName": "Night Danger",
+        "canonical": "#f07a6a",
+        "tonalRamp": [
+          "#381814",
+          "#6e261c",
+          "#aa2e1d",
+          "#e7351d",
+          "#e26f60",
+          "#e4a39b",
+          "#eccfcb",
+          "#f7efed"
+        ]
+      },
+      "night-danger-fill": {
+        "role": "neutral",
+        "displayName": "Night Danger Fill",
+        "canonical": "#c0392b",
+        "tonalRamp": [
+          "#341b18",
+          "#642b25",
+          "#9a372d",
+          "#d04234",
+          "#d3786e",
+          "#dca8a3",
+          "#e8d1ce",
+          "#f6efef"
+        ]
+      },
+      "night-warning": {
+        "role": "neutral",
+        "displayName": "Night Warning",
+        "canonical": "#e0a43a",
+        "tonalRamp": [
+          "#362b16",
+          "#694f21",
+          "#a27525",
+          "#dc9b28",
+          "#dbb167",
+          "#e0c89f",
+          "#eadfcd",
+          "#f7f3ee"
+        ]
+      },
+      "night-success": {
+        "role": "neutral",
+        "displayName": "Night Success",
+        "canonical": "#6cc08f",
+        "tonalRamp": [
+          "#1d2f25",
+          "#315942",
+          "#41865e",
+          "#51b37a",
+          "#81c19b",
+          "#add1bc",
+          "#d3e3da",
+          "#f0f5f2"
+        ]
+      },
+      "tint-pink": {
+        "role": "tertiary",
+        "displayName": "Tint Pink",
+        "canonical": "#ff9ec6",
+        "tonalRamp": [
+          "#3c1022",
+          "#77133c",
+          "#ba0d54",
+          "#fe076c",
+          "#f05193",
+          "#ec93b7",
+          "#f0c7d8",
+          "#f8ecf1"
+        ]
+      },
+      "tint-blue": {
+        "role": "tertiary",
+        "displayName": "Tint Blue",
+        "canonical": "#94cdfb",
+        "tonalRamp": [
+          "#12283b",
+          "#174a73",
+          "#136cb4",
+          "#0f8ef5",
+          "#57a9eb",
+          "#96c4e9",
+          "#c8ddee",
+          "#edf3f8"
+        ]
+      },
+      "tint-green": {
+        "role": "tertiary",
+        "displayName": "Tint Green",
+        "canonical": "#93e0a5",
+        "tonalRamp": [
+          "#1a3320",
+          "#296036",
+          "#34934a",
+          "#3ec65e",
+          "#75cd89",
+          "#a7d8b2",
+          "#d0e7d5",
+          "#eff5f1"
+        ]
+      },
+      "tint-orange": {
+        "role": "tertiary",
+        "displayName": "Tint Orange",
+        "canonical": "#ffb877",
+        "tonalRamp": [
+          "#3c2510",
+          "#774313",
+          "#ba600d",
+          "#fe7d07",
+          "#f09d51",
+          "#ecbd93",
+          "#f0dac7",
+          "#f8f2ec"
+        ]
+      },
+      "tint-lilac": {
+        "role": "tertiary",
+        "displayName": "Tint Lilac",
+        "canonical": "#c9b0ff",
+        "tonalRamp": [
+          "#1e103c",
+          "#331377",
+          "#440dba",
+          "#5507fe",
+          "#8351f0",
+          "#af93ec",
+          "#d4c7f0",
+          "#f0ecf8"
+        ]
+      },
+      "tint-teal": {
+        "role": "tertiary",
+        "displayName": "Tint Teal",
+        "canonical": "#86dccf",
+        "tonalRamp": [
+          "#1a322f",
+          "#296058",
+          "#349385",
+          "#3ec6b2",
+          "#75cdbf",
+          "#a7d8d0",
+          "#d0e6e3",
+          "#eff5f5"
+        ]
+      },
+      "tint-stone": {
+        "role": "tertiary",
+        "displayName": "Tint Stone",
+        "canonical": "#d2cbbb",
+        "tonalRamp": [
+          "#2b2822",
+          "#4f493b",
+          "#756a52",
+          "#9b8c69",
+          "#b1a790",
+          "#c8c3b6",
+          "#dfddd7",
+          "#f3f3f1"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "Landing hero only; 44px on mobile."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Landing feature headings; 26px on mobile. The closing call to action runs 48px / 32px."
+      },
+      "page-title": {
+        "displayName": "Page Title",
+        "purpose": "Every dashboard page heading, over the ink rule; 22px on mobile."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Link titles, field labels; Profile panel headings at 16px."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Descriptions, help text, menus; 40-44ch measure."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Category tags."
+      },
+      "figures": {
+        "displayName": "Figures (Geist Mono)",
+        "purpose": "Dates, counts, tokens and machine strings only."
+      }
+    },
+    "shadows": [
+      {
+        "name": "menu",
+        "value": "0 8px 24px -10px rgba(29, 26, 22, 0.35)",
+        "purpose": "Dropdown menus."
+      },
+      {
+        "name": "toast",
+        "value": "0 6px 20px -8px rgba(29, 26, 22, 0.35)",
+        "purpose": "Status toasts (sheet card, status-coloured border and icon)."
+      }
+    ],
+    "motion": [
+      {
+        "name": "highlighter-draw",
+        "value": "0.9s cubic-bezier(0.16, 1, 0.3, 1) 0.25s",
+        "purpose": "One-time left-to-right stroke on the landing hero mark; disabled under prefers-reduced-motion, where the stroke is simply present."
+      },
+      {
+        "name": "state-fast",
+        "value": "0.1s",
+        "purpose": "Row and nav background hover."
+      },
+      {
+        "name": "state",
+        "value": "0.15s",
+        "purpose": "Button fill, card border and row-action reveal."
+      }
+    ],
+    "focus": [
+      {
+        "name": "ring",
+        "value": "outline: 2px solid var(--pl-focus); outline-offset: 2px",
+        "purpose": "Buttons and links. Focus is ink (#1c1b19) in light mode and night type (#eeebe3) in dark."
+      },
+      {
+        "name": "field",
+        "value": "border-color: var(--pl-focus); box-shadow: 0 0 0 1px var(--pl-focus)",
+        "purpose": "Fields and the search box."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "sm",
+        "value": "480px",
+        "purpose": "Tag column appears; below it the tag sits inline after the domain."
+      },
+      {
+        "name": "md",
+        "value": "768px",
+        "purpose": "Fixed sidebar replaces the drawer."
+      },
+      {
+        "name": "lg",
+        "value": "992px",
+        "purpose": "Date column appears; landing feature rows go two-column."
+      }
+    ],
+    "colorModes": {
+      "default": "system",
+      "override": "Account menu: Match device, Light, Dark.",
+      "variablePrefix": "--pl-",
+      "source": "src/styles/tokens.ts LIGHT and DARK, written as CSS variables by theme.ts; the extension popup re-declares them and follows prefers-color-scheme."
+    }
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Ink fill, paper text: Add link, Continue with GitHub, popup Save.",
+      "html": "<button class=\"ds-btn-primary\"><svg width=\"14\" height=\"14\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"3\" stroke-linecap=\"round\"><line x1=\"12\" y1=\"5\" x2=\"12\" y2=\"19\"/><line x1=\"5\" y1=\"12\" x2=\"19\" y2=\"12\"/></svg>Add link</button>",
+      "css": ".ds-btn-primary { display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 12px; background: #1c1b19; color: #f7f5ef; border: none; border-radius: 6px; font-family: Geist, system-ui, -apple-system, 'Segoe UI', sans-serif; font-size: 14px; font-weight: 700; cursor: pointer; transition: background 0.15s; } .ds-btn-primary:hover { background: #3a3833; } .ds-btn-primary:focus-visible { outline: 2px solid #1c1b19; outline-offset: 2px; }"
+    },
+    {
+      "name": "Outlined Button",
+      "kind": "button",
+      "refersTo": "button-outlined",
+      "description": "Transparent with a field-outline border: Sign in, pagination, popup secondary.",
+      "html": "<button class=\"ds-btn-outline\">Sign in</button>",
+      "css": ".ds-btn-outline { height: 32px; padding: 0 12px; background: transparent; color: #1c1b19; border: 1px solid #8a867c; border-radius: 7px; font-family: Geist, system-ui, -apple-system, 'Segoe UI', sans-serif; font-size: 14px; font-weight: 600; cursor: pointer; transition: background 0.15s; } .ds-btn-outline:hover { background: #ece9e0; } .ds-btn-outline:focus-visible { outline: 2px solid #1c1b19; outline-offset: 2px; }"
+    },
+    {
+      "name": "Search Field",
+      "kind": "input",
+      "refersTo": "input-search",
+      "description": "Top-bar search: sheet ground, field outline, focus turns ink with a 1px ring.",
+      "html": "<label class=\"ds-search\"><svg width=\"13\" height=\"13\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"#66635b\" stroke-width=\"2\"><circle cx=\"11\" cy=\"11\" r=\"8\"/><line x1=\"21\" y1=\"21\" x2=\"16.65\" y2=\"16.65\"/></svg><input placeholder=\"Search links, categories, domains…\"></label>",
+      "css": ".ds-search { display: flex; align-items: center; gap: 8px; max-width: 480px; padding: 6px 12px; background: #fffdf8; border: 1px solid #8a867c; border-radius: 6px; } .ds-search:hover { border-color: #6e6a61; } .ds-search:focus-within { border-color: #1c1b19; box-shadow: 0 0 0 1px #1c1b19; } .ds-search input { flex: 1; border: none; outline: none; background: transparent; color: #1c1b19; font-family: Geist, system-ui, -apple-system, 'Segoe UI', sans-serif; font-size: 14px; } .ds-search input::placeholder { color: #66635b; }"
+    },
+    {
+      "name": "Category Tags",
+      "kind": "chip",
+      "refersTo": "tag",
+      "description": "Pastel tint, ink text, uneven corners; tints assigned by creation order.",
+      "html": "<div class=\"ds-tags\"><a class=\"ds-tag\" style=\"background:#ff9ec6\" href=\"#\">Frontend</a><a class=\"ds-tag\" style=\"background:#94cdfb\" href=\"#\">Learning</a><a class=\"ds-tag\" style=\"background:#93e0a5\" href=\"#\">Tools</a><a class=\"ds-tag\" style=\"background:#ffb877\" href=\"#\">Reading</a><a class=\"ds-tag\" style=\"background:#c9b0ff\" href=\"#\">Design</a><a class=\"ds-tag\" style=\"background:#86dccf\" href=\"#\">Infra</a><a class=\"ds-tag\" style=\"background:#d2cbbb\" href=\"#\">Misc</a></div>",
+      "css": ".ds-tags { display: flex; flex-wrap: wrap; gap: 6px; } .ds-tag { display: inline-block; padding: 0 8px; color: #1c1b19; font-family: Geist, system-ui, -apple-system, 'Segoe UI', sans-serif; font-size: 12px; font-weight: 500; line-height: 18px; border-radius: 3px 7px 3px 7px; text-decoration: none; } .ds-tag:hover { text-decoration: underline; } .ds-tag:focus-visible { outline: 2px solid #1c1b19; outline-offset: 2px; }"
+    },
+    {
+      "name": "Highlighter Mark",
+      "kind": "custom",
+      "refersTo": "highlighter-mark",
+      "description": "The yellow stroke with uneven ends; draws in once on the landing hero, static elsewhere, no motion under reduced motion.",
+      "html": "<p class=\"ds-mark-demo\">Save links. <mark class=\"ds-mark\">Stay organised.</mark></p>",
+      "css": "@keyframes ds-draw { from { background-size: 0% 100%; color: #1c1b19; } to { background-size: 100% 100%; color: #1c1b19; } } .ds-mark-demo { margin: 0; color: #1c1b19; font-family: Geist, system-ui, -apple-system, 'Segoe UI', sans-serif; font-size: 40px; font-weight: 700; letter-spacing: -0.04em; line-height: 1.04; } .ds-mark { background-color: transparent; background-image: linear-gradient(#ffe14d, #ffe14d); background-repeat: no-repeat; background-size: 100% 100%; color: #1c1b19; padding: 0 0.12em; margin: 0 -0.12em; border-radius: 3px 8px 4px 9px; -webkit-box-decoration-break: clone; box-decoration-break: clone; animation: ds-draw 0.9s cubic-bezier(0.16, 1, 0.3, 1) 0.25s both; } @media (prefers-reduced-motion: reduce) { .ds-mark { animation: none; } }"
+    },
+    {
+      "name": "Sidebar Navigation",
+      "kind": "nav",
+      "refersTo": "nav",
+      "description": "Muted items; the active item is ink 600 with its label highlighted; categories carry skewed tint swatches and mono counts.",
+      "html": "<nav class=\"ds-nav\"><div class=\"ds-wm\"><span class=\"ds-tile\"></span><b>pocket</b><span class=\"ds-soft\">links</span></div><a class=\"ds-item ds-active\" href=\"#\"><mark>All Links</mark></a><a class=\"ds-item\" href=\"#\">Pinned</a><div class=\"ds-group\">Categories</div><a class=\"ds-item\" href=\"#\"><span class=\"ds-sw\" style=\"background:#ff9ec6\"></span>Frontend<span class=\"ds-count\">6</span></a><a class=\"ds-item\" href=\"#\"><span class=\"ds-sw\" style=\"background:#94cdfb\"></span>Learning<span class=\"ds-count\">5</span></a></nav>",
+      "css": ".ds-nav { width: 220px; padding: 16px 8px; background: #f2efe7; border-right: 1px solid #dedad0; font-family: Geist, system-ui, -apple-system, 'Segoe UI', sans-serif; } .ds-wm { display: flex; align-items: center; gap: 8px; padding: 0 8px 12px; font-size: 15px; letter-spacing: -0.02em; color: #1c1b19; } .ds-wm b { font-weight: 700; margin-right: -8px; } .ds-soft { color: #66635b; } .ds-tile { position: relative; width: 18px; height: 18px; border-radius: 4px; background: #1c1b19; } .ds-tile::after { content: ''; position: absolute; left: 3px; right: 3px; top: 40%; height: 5px; background: #ffe14d; border-radius: 1px 3px 1px 3px; } .ds-item { display: flex; align-items: center; gap: 8px; padding: 6px 12px; border-radius: 6px; color: #66635b; font-size: 14px; text-decoration: none; transition: background 0.1s; } .ds-item:hover { background: #ece9e0; color: #1c1b19; } .ds-item:focus-visible { outline: 2px solid #1c1b19; outline-offset: 2px; } .ds-active { color: #1c1b19; font-weight: 600; } .ds-active mark { background: #ffe14d; color: #1c1b19; padding: 0 0.32em; margin: 0 -0.32em; border-radius: 3px 8px 4px 9px; } .ds-group { padding: 12px 8px 8px; font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: #66635b; } .ds-sw { width: 14px; height: 8px; border-radius: 2px 5px 2px 5px; transform: skew(-12deg); } .ds-count { margin-left: auto; font-family: 'Geist Mono', ui-monospace, monospace; font-size: 12px; }"
+    },
+    {
+      "name": "Page Header",
+      "kind": "custom",
+      "refersTo": "page-header",
+      "description": "Bold title, baseline count, optional tint swatch, controls right, ink rule beneath.",
+      "html": "<header class=\"ds-ph\"><span class=\"ds-ph-sw\"></span><h1>Pinned</h1><span class=\"ds-ph-count\">2 links</span></header>",
+      "css": ".ds-ph { display: flex; align-items: baseline; gap: 10px; padding: 28px 24px 12px; border-bottom: 1px solid #1c1b19; background: #f7f5ef; font-family: Geist, system-ui, -apple-system, 'Segoe UI', sans-serif; } .ds-ph h1 { margin: 0; font-size: 26px; font-weight: 700; letter-spacing: -0.02em; line-height: 1.15; color: #1c1b19; } .ds-ph-count { font-size: 14px; color: #66635b; font-variant-numeric: tabular-nums; } .ds-ph-sw { align-self: center; width: 16px; height: 10px; background: #ffe14d; border-radius: 2px 5px 2px 5px; transform: skew(-12deg); }"
+    },
+    {
+      "name": "Link Row",
+      "kind": "card",
+      "refersTo": "link-row",
+      "description": "Favicon, title over domain, fixed 132px tag column, mono date, actions; pinned title highlighted.",
+      "html": "<div class=\"ds-row\"><span class=\"ds-fav\">Re</span><div class=\"ds-tt\"><a href=\"#\" title=\"React&#10;The library for web and native user interfaces\"><mark>React</mark></a><span>react.dev</span></div><div class=\"ds-tagcol\"><span class=\"ds-rtag\">Frontend</span></div><span class=\"ds-date\">20 Nov</span></div>",
+      "css": ".ds-row { display: flex; align-items: center; gap: 12px; padding: 10px 24px; background: #f7f5ef; border-bottom: 1px solid #dedad0; font-family: Geist, system-ui, -apple-system, 'Segoe UI', sans-serif; transition: background 0.1s; } .ds-row:hover { background: #f0ede5; } .ds-fav { display: flex; align-items: center; justify-content: center; width: 32px; height: 32px; flex-shrink: 0; border-radius: 6px; border: 1px solid #dedad0; background: #ece9e0; font-size: 11px; font-weight: 700; color: #1c1b19; } .ds-tt { flex: 1; min-width: 0; display: flex; flex-direction: column; } .ds-tt a { font-size: 14px; font-weight: 600; color: #1c1b19; text-decoration: none; } .ds-tt a:hover { text-decoration: underline; text-underline-offset: 3px; } .ds-tt a:focus-visible { outline: 2px solid #1c1b19; outline-offset: 2px; border-radius: 6px; } .ds-tt mark { background: #ffe14d; color: #1c1b19; padding: 0 0.32em; margin: 0 -0.32em; border-radius: 3px 8px 4px 9px; } .ds-tt span { font-size: 12px; color: #66635b; } .ds-tagcol { width: 132px; flex-shrink: 0; } .ds-rtag { display: inline-block; padding: 0 8px; background: #ff9ec6; color: #1c1b19; font-size: 12px; font-weight: 500; line-height: 18px; border-radius: 3px 7px 3px 7px; } .ds-date { min-width: 64px; text-align: right; font-family: 'Geist Mono', ui-monospace, monospace; font-size: 12px; color: #66635b; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "Marked Print",
+    "overview": "Pocket Links reads like a printout you have gone over with a pen and a highlighter. The ground is warm off-white paper, the type is one plain print sans in ink, and exactly one yellow highlighter says where you are and what you pinned. Categories are soft pastel tags with ink type, like coloured sticky flags. At night the same print turns over: warm near-black paper and light type, with the highlighter and the tags keeping their ink text.\n\nThe density is a working list, not a showcase. Rows are separated by hairlines, page headings sit over a full ink rule, and decoration is limited to the marks a reader would actually make. The world refuses the grey bookmark app with one accent colour, the black-and-neon dev tool, and the decorated brand shell; PRODUCT.md records black with lime-green as rejected outright.\n\nThe same world runs across the dashboard, the landing page and the Chrome extension popup. The popup re-declares the palette as plain CSS variables and bundles Geist, so it loads nothing from outside.",
+    "keyCharacteristics": [
+      "Warm paper ground, ink type, ink primary actions.",
+      "One yellow highlighter with uneven ends, always carrying ink text.",
+      "Pastel category tags with uneven corners, assigned by creation order.",
+      "An ink rule under every page heading; hairlines everywhere else.",
+      "Geist for everything people read; Geist Mono only for figures and machine strings.",
+      "Light and dark follow the device; the account menu can pin either."
+    ],
+    "rules": [
+      {
+        "name": "The Highlighter Rule",
+        "body": "The highlighter has four jobs and no others: the place you are (the active sidebar item, and the marked phrase on the landing page), pinned link titles, text selection, and a single marked word inside a notice (the popup's \"Already **saved**\"). It is never decoration, never a background panel, never a full-width fill, and its text is always ink.",
+        "section": "colors"
+      },
+      {
+        "name": "The Yellow Is Taken Rule",
+        "body": "No category tint may be yellow; yellow belongs to the highlighter. Pinned borrows the highlighter as its tint because pinned is one of the highlighter's jobs.",
+        "section": "colors"
+      },
+      {
+        "name": "The Ink On Pastel Rule",
+        "body": "Tags, swatch-adjacent labels and highlighted words keep ink text in both modes. Dark mode never flips them to light text.",
+        "section": "colors"
+      },
+      {
+        "name": "The Contrast Floor Rule",
+        "body": "Text holds 4.5:1 and outlines on fields and clickable things hold 3:1, in both modes. A colour that fails the floor does not ship, however close it is to the world.",
+        "section": "colors"
+      },
+      {
+        "name": "The One Typeface Rule",
+        "body": "Geist is the only face people read. Geist Mono appears only where the content is a figure or a machine string (dates, counts, tokens, URLs as data). Never mono for labels, buttons or headings.",
+        "section": "typography"
+      },
+      {
+        "name": "The Baseline Count Rule",
+        "body": "A page title's count sits on the title's baseline in muted body size with tabular figures; it is never a badge.",
+        "section": "typography"
+      },
+      {
+        "name": "The Flat Page Rule",
+        "body": "Rows, cards, panels and headings never cast shadows. Hover changes a border or a ground colour, never lifts.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "Do pull every colour from `T` in `src/styles/tokens.ts`; it points at CSS variables that switch between the light and night palettes.",
+      "Do give each category its tint through `categoryTint(id, sortedIds)` so the sidebar, tags and headers agree.",
+      "Do put ink text on the highlighter and on every pastel tint, in both modes.",
+      "Do draw a 1px ink rule (night rule in dark mode) under every page heading.",
+      "Do set dates, counts and tokens in Geist Mono and everything else in Geist.",
+      "Do use the 2px focus-colour ring with a 2px offset on buttons and links: ink in light mode, night type in dark.",
+      "Do hold text at 4.5:1 and outlines at 3:1 in both modes.",
+      "Do let colour mode follow the device by default, with Light, Dark and Match device in the account menu."
+    ],
+    "donts": [
+      "Don't use the highlighter for decoration, emphasis in running copy, a background panel or a full-width fill.",
+      "Don't add a yellow category tint, or a second accent colour.",
+      "Don't flip tag or highlighter text to light in dark mode.",
+      "Don't put shadows on rows, cards, panels or headings.",
+      "Don't introduce another typeface, or use mono for labels, buttons or headings.",
+      "Don't add a description column to rows; the description belongs in the title tooltip and on grid cards."
+    ]
+  }
+}
