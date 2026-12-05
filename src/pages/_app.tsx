@@ -2,14 +2,7 @@
 import { ChakraProvider } from "@chakra-ui/react";
 import { SessionProvider } from "next-auth/react";
 import { NextComponentType } from "next";
-
-import { Poppins } from "next/font/google";
-
-const poppins = Poppins({
-  weight: ["400", "500", "600", "700"],
-  variable: "--font-poppins",
-  subsets: ["latin"],
-});
+import { theme } from "@/styles/theme";
 
 // Extend the Component type to include a Layout property
 type ComponentWithLayout = NextComponentType & {
@@ -21,16 +14,18 @@ type AppPropsWithLayout = AppProps & {
 };
 
 export default function App({ Component, pageProps }: AppPropsWithLayout) {
-  // Use the layout defined at the page level, if available
-  const Layout = Component.Layout || (({ children }) => <>{children}</>);
+  // Pages with a Layout get their <main> from it (the dashboard puts it beside
+  // the sidebar); bare pages get one here.
+  const Layout = Component.Layout || (({ children }) => <main>{children}</main>);
 
   return (
     <SessionProvider session={pageProps.session}>
-      <ChakraProvider>
+      <ChakraProvider
+        theme={theme}
+        toastOptions={{ defaultOptions: { position: "bottom-right", isClosable: true } }}
+      >
         <Layout>
-          <main className={poppins.className}>
-            <Component {...pageProps} />
-          </main>
+          <Component {...pageProps} />
         </Layout>
       </ChakraProvider>
     </SessionProvider>

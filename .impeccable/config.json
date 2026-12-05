@@ -1,0 +1,14 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "design-system-font",
+        "value": "mono",
+        "createdAt": "2026-12-05T17:47:26.896Z",
+        "reason": "agent: Chakra theme alias 'mono' resolves to Geist Mono (theme.ts), the documented figures face"
+      }
+    ]
+  }
+}

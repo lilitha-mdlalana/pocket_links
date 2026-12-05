@@ -109,24 +109,24 @@ export default function App() {
   };
 
   if (view === "loading") {
-    return <div className="app center muted mono">loading…</div>;
+    return <div className="app center muted">Loading…</div>;
   }
 
   if (view === "settings") {
     return (
       <div className="app">
         <header>
-          <span className="brand">Pocket Links</span>
-          <span className="mono muted">settings</span>
+          <span className="brand"><i className="mark" aria-hidden="true" />pocket<span className="brand-soft">links</span></span>
+          <span className="header-note">Settings</span>
         </header>
         {error && <div className="error">{error}</div>}
-        <label className="mono muted">server url</label>
+        <label>Server URL</label>
         <input
           value={baseUrl}
           onChange={(e) => setBaseUrl(e.target.value)}
           placeholder={DEFAULT_BASE_URL}
         />
-        <label className="mono muted">api token</label>
+        <label>API token</label>
         <input
           type="password"
           value={token}
@@ -146,41 +146,41 @@ export default function App() {
   return (
     <div className="app">
       <header>
-        <span className="brand">Pocket Links</span>
-        <button className="ghost mono" onClick={() => setView("settings")}>
-          ⚙
+        <span className="brand"><i className="mark" aria-hidden="true" />pocket<span className="brand-soft">links</span></span>
+        <button className="ghost" onClick={() => setView("settings")}>
+          Settings
         </button>
       </header>
 
       {existing && (
-        <div className="pill">already saved — editing existing link</div>
+        <div className="pill">Already <mark>saved</mark>. You&rsquo;re editing the saved link.</div>
       )}
       {error && <div className="error">{error}</div>}
 
       <form onSubmit={handleSubmit}>
-        <label className="mono muted">url</label>
+        <label>URL</label>
         <input value={tabUrl} readOnly className="muted" />
 
-        <label className="mono muted">title</label>
+        <label>Title</label>
         <input
           value={title}
           onChange={(e) => setTitle(e.target.value)}
           required
         />
 
-        <label className="mono muted">description</label>
+        <label>Description</label>
         <textarea
           value={description}
           onChange={(e) => setDescription(e.target.value)}
           rows={2}
         />
 
-        <label className="mono muted">tag</label>
+        <label>Category</label>
         <select
           value={categoryId}
           onChange={(e) => setCategoryId(e.target.value)}
         >
-          <option value="">— none —</option>
+          <option value="">No category</option>
           {categories.map((c) => (
             <option key={c.id} value={c.id}>
               {c.name}
@@ -189,7 +189,7 @@ export default function App() {
         </select>
 
         <button className="primary" type="submit" disabled={busy || saved}>
-          {saved ? "Saved ✓" : busy ? "Saving…" : existing ? "Update" : "Save"}
+          {saved ? "Saved" : busy ? "Saving…" : existing ? "Update" : "Save"}
         </button>
       </form>
     </div>

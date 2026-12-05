@@ -72,7 +72,7 @@ export default async function handler(
       });
 
       if (existingCategory) {
-        return res.status(409).json({ message: "Category already exists" });
+        return res.status(409).json({ message: "You already have a category with that name" });
       }
 
       // Create the category
@@ -126,23 +126,65 @@ export default async function handler(
         return res.status(404).json({ message: "Category not found" });
       }
 
-      // Check if category has links
-      if (category._count.links > 0) {
-        return res.status(400).json({
-          message: `Cannot delete category with ${category._count.links} links. Move or delete the links first.`,
-        });
-      }
+      // Links in the category stay saved; they just lose their category.
+      await prisma.$transaction([
+        prisma.link.updateMany({
+          where: { categoryId: id, userId: user.id },
+          data: { categoryId: null },
+        }),
+        prisma.category.delete({ where: { id } }),
+      ]);
 
-      // Delete the category
-      await prisma.category.delete({
-        where: {
-          id: id,
-        },
+      return res.status(200).json({
+        message: "Category deleted",
+        uncategorizedLinks: category._count.links,
       });
-
-      return res.status(200).json({ message: "Category deleted successfully" });
     } catch (error) {
       console.error("Error deleting category:", error);
+      return res.status(500).json({ message: "Internal Server Error" });
+    }
+  }
+
+  if (req.method === "PATCH") {
+    const { id } = req.query;
+    const { name } = req.body ?? {};
+
+    if (!id || typeof id !== "string") {
+      return res.status(400).json({ message: "Category ID is required" });
+    }
+    if (!name || typeof name !== "string" || !name.trim()) {
+      return res.status(400).json({ message: "Name the category first" });
+    }
+    const trimmedName = name.trim();
+    if (trimmedName.length > 50) {
+      return res.status(400).json({ message: "Keep the category name under 50 characters" });
+    }
+
+    try {
+      const category = await prisma.category.findFirst({ where: { id, userId: user.id } });
+      if (!category) {
+        return res.status(404).json({ message: "Category not found" });
+      }
+
+      const clash = await prisma.category.findFirst({
+        where: {
+          userId: user.id,
+          id: { not: id },
+          name: { equals: trimmedName, mode: "insensitive" },
+        },
+      });
+      if (clash) {
+        return res.status(409).json({ message: "You already have a category with that name" });
+      }
+
+      const updated = await prisma.category.update({
+        where: { id },
+        data: { name: trimmedName },
+        select: { id: true, name: true, _count: { select: { links: true } } },
+      });
+      return res.status(200).json(updated);
+    } catch (error) {
+      console.error("Error renaming category:", error);
       return res.status(500).json({ message: "Internal Server Error" });
     }
   }

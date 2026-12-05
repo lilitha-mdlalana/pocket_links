@@ -6,14 +6,19 @@ import { SerializedLink } from "@/types/types";
 import { Session } from "next-auth";
 import Pinned from "@/containers/Pinned/Pinned";
 import DashboardLayout from "@/layouts/DashboardLayout";
+import { SORTS, parseSort } from "@/utils/linkSort";
+import { sessionProp } from "@/utils/session";
+import { getCategoryOrder } from "@/utils/categoryOrder";
 
 interface PinnedPageProps {
   links: SerializedLink[];
+  categoryOrder?: string[];
   error?: string;
+  session?: Session | null;
 }
 
-function PinnedPage({ links, error }: PinnedPageProps) {
-  return <Pinned links={links} error={error} />;
+function PinnedPage({ links, categoryOrder, error }: PinnedPageProps) {
+  return <Pinned links={links} categoryOrder={categoryOrder} error={error} />;
 }
 
 PinnedPage.Layout = DashboardLayout;
@@ -45,7 +50,7 @@ export const getServerSideProps: GetServerSideProps<PinnedPageProps> = async (
         pinned: true,
       } as { user: { email: string }; pinned: boolean },
       include: { category: true },
-      orderBy: { createdAt: "desc" },
+      orderBy: SORTS[parseSort(context.query.sort)].orderBy,
     });
 
     const serializedLinks: SerializedLink[] = links.map((link) => {
@@ -63,6 +68,8 @@ export const getServerSideProps: GetServerSideProps<PinnedPageProps> = async (
 
     return {
       props: {
+        session: sessionProp(session),
+        categoryOrder: await getCategoryOrder(session.user.email),
         links: serializedLinks,
       },
     };
@@ -70,8 +77,9 @@ export const getServerSideProps: GetServerSideProps<PinnedPageProps> = async (
     console.error("Error fetching pinned links:", err);
     return {
       props: {
+        session: sessionProp(session),
         links: [],
-        error: "Failed to load pinned links",
+        error: "load-failed",
       },
     };
   }

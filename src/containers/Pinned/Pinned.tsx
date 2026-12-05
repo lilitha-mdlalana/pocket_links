@@ -1,129 +1,57 @@
 import Head from "next/head";
-import { Box, Flex, Text, VStack } from "@chakra-ui/react";
-import { useState } from "react";
-import { useRouter } from "next/router";
-import { LinkCard } from "@/components/LinkCard/LinkCard";
-import EditLinkModal from "@/components/Modal/EditLinkModal";
-import ConfirmDeleteModal from "@/components/Modal/ConfirmDeleteModal";
-import DashboardLayout from "@/layouts/DashboardLayout";
-import { usePinLink } from "@/hooks/usePinLink";
-import { useDeleteLink } from "@/hooks/useDeleteLink";
+import { MdPushPin } from "react-icons/md";
 import { SerializedLink } from "@/types/types";
-import { T } from "@/styles/tokens";
+import DashboardLayout from "@/layouts/DashboardLayout";
+import EmptyState from "@/components/EmptyState/EmptyState";
+import ErrorState from "@/components/EmptyState/ErrorState";
+import LinkList from "@/components/LinkList/LinkList";
+import PageHeader from "@/components/LinkList/PageHeader";
+import SortMenu from "@/components/LinkList/SortMenu";
+import ViewToggle from "@/components/LinkList/ViewToggle";
+import { useViewMode } from "@/hooks/useViewMode";
+import { PINNED_TINT } from "@/styles/tokens";
 
 interface PinnedProps {
   links: SerializedLink[];
+  categoryOrder?: string[];
   error?: string;
 }
 
-function Pinned({ links, error }: PinnedProps) {
-  const [editingLink, setEditingLink] = useState<SerializedLink | null>(null);
-  const [deletingLinkId, setDeletingLinkId] = useState<string | null>(null);
-  const router = useRouter();
+function Pinned({ links, categoryOrder, error }: PinnedProps) {
+  const [viewMode, setViewMode] = useViewMode();
 
-  const refetch = () => router.replace(router.asPath);
-  const { togglePin } = usePinLink({ onSuccess: refetch });
-  const { deleteLink, isDeleting } = useDeleteLink({
-    onSuccess: () => {
-      setDeletingLinkId(null);
-      refetch();
-    },
-  });
-
-  const handleDelete = (linkId: string) => {
-    setDeletingLinkId(linkId);
-  };
+  const head = (
+    <Head>
+      <title>Pinned · Pocket Links</title>
+      <meta name="description" content="Your pinned links" />
+    </Head>
+  );
 
   if (error) {
     return (
       <>
-        <Head>
-          <title>Pocket Links | Pinned</title>
-        </Head>
-        <VStack spacing={4} py={8} px={4}>
-          <Text color="red.500" fontSize="sm">{error}</Text>
-          <Text
-            as="button"
-            onClick={() => router.reload()}
-            color={T.muted}
-            fontSize="sm"
-            _hover={{ color: T.text }}
-          >
-            Try again
-          </Text>
-        </VStack>
+        {head}
+        <PageHeader title="Pinned" tint={PINNED_TINT} />
+        <ErrorState title="Couldn't load your pinned links" />
       </>
     );
   }
 
   return (
     <>
-      <Head>
-        <title>Pocket Links | Pinned</title>
-        <meta name="description" content="Your pinned links" />
-      </Head>
-
-      {/* Page header */}
-      <Flex
-        align="center"
-        justify="space-between"
-        px={4}
-        py={4}
-        borderBottom="1px solid"
-        borderColor={T.border}
-      >
-        <Flex align="center" gap={2}>
-          <Text fontSize="lg" fontWeight="700" color={T.text}>
-            Pinned
-          </Text>
-          <Text fontSize="sm" color={T.muted}>
-            {links.length} {links.length === 1 ? "link" : "links"}
-          </Text>
-        </Flex>
-      </Flex>
+      {head}
+      <PageHeader title="Pinned" tint={PINNED_TINT} count={`${links.length} ${links.length === 1 ? "link" : "links"}`}>
+        {links.length > 0 && <SortMenu options={["newest", "oldest", "title"]} />}
+        {links.length > 0 && <ViewToggle mode={viewMode} onChange={setViewMode} />}
+      </PageHeader>
 
       {links.length === 0 ? (
-        <VStack spacing={2} py={16} px={4}>
-          <Text fontSize="sm" color={T.muted}>
-            No pinned links yet.
-          </Text>
-          <Text fontSize="xs" color={T.muted} opacity={0.7}>
-            Pin links from All Links to see them here.
-          </Text>
-        </VStack>
+        <EmptyState icon={MdPushPin} title="No pinned links yet">
+          Pin the links you open most, using the pin on any row. They collect here so they&rsquo;re one click away.
+        </EmptyState>
       ) : (
-        <Box>
-          {links.map((link: SerializedLink) => (
-            <LinkCard
-              key={link.id}
-              title={link.title || ""}
-              description={link.description || ""}
-              category={link.category?.name || "Uncategorized"}
-              linkUrl={link.url}
-              isPinned={true}
-              createdAt={link.createdAt}
-              onEdit={() => setEditingLink(link)}
-              onPin={() => togglePin(link.id, true)}
-              onDelete={() => handleDelete(link.id)}
-              onCategoryClick={link.category?.name ? () => router.push(`/category/${encodeURIComponent(link.category!.name)}`) : undefined}
-            />
-          ))}
-        </Box>
+        <LinkList links={links} viewMode={viewMode} categoryOrder={categoryOrder} />
       )}
-
-      <EditLinkModal
-        link={editingLink}
-        isOpen={!!editingLink}
-        onClose={() => setEditingLink(null)}
-        onSuccess={refetch}
-      />
-
-      <ConfirmDeleteModal
-        isOpen={!!deletingLinkId}
-        onClose={() => setDeletingLinkId(null)}
-        onConfirm={() => deletingLinkId && deleteLink(deletingLinkId)}
-        isLoading={isDeleting}
-      />
     </>
   );
 }

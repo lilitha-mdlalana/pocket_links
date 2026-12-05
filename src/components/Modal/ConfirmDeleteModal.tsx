@@ -19,6 +19,8 @@ interface ConfirmDeleteModalProps {
   title?: string;
   description?: string;
   isLoading?: boolean;
+  /** Label of the destructive button. */
+  confirmLabel?: string;
 }
 
 export default function ConfirmDeleteModal({
@@ -28,13 +30,14 @@ export default function ConfirmDeleteModal({
   title = "Delete this link?",
   description = "This cannot be undone.",
   isLoading = false,
+  confirmLabel = "Delete",
 }: ConfirmDeleteModalProps) {
   const cancelRef = useRef<HTMLButtonElement>(null);
 
   return (
     <AlertDialog isOpen={isOpen} leastDestructiveRef={cancelRef} onClose={onClose} isCentered>
-      <AlertDialogOverlay bg="blackAlpha.700" backdropFilter="blur(4px)">
-        <AlertDialogContent bg={T.surface} border="1px solid" borderColor={T.border} borderRadius="12px" mx={4}>
+      <AlertDialogOverlay>
+        <AlertDialogContent bg={T.surface} border="1px solid" borderColor={T.border} borderRadius="8px" mx={4}>
           <AlertDialogHeader
             fontSize="sm"
             fontWeight="600"
@@ -58,28 +61,28 @@ export default function ConfirmDeleteModal({
               onClick={onClose}
               variant="ghost"
               size="sm"
-              color={T.muted}
+              color={T.text}
               border="1px solid"
-              borderColor={T.border}
+              borderColor={T.controlBorder}
               borderRadius="6px"
-              _hover={{ color: T.text, bg: T.surfaceHover }}
+              _hover={{ bg: T.surfaceHover }}
               isDisabled={isLoading}
             >
               Cancel
             </Button>
             <Button
               onClick={onConfirm}
-              bg={T.danger}
+              bg={T.dangerFill}
               color="#fff"
               fontWeight="700"
               size="sm"
               borderRadius="6px"
               isLoading={isLoading}
-              loadingText="Deleting…"
-              _hover={{ bg: "#dc2626" }}
+              loadingText={`${confirmLabel}…`}
+              _hover={{ bg: T.dangerFillHover }}
               transition="background 0.15s"
             >
-              Delete
+              {confirmLabel}
             </Button>
           </AlertDialogFooter>
         </AlertDialogContent>

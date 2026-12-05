@@ -1,534 +1,411 @@
 import Head from "next/head";
-import { Box, Button, Flex, HStack, Text, VStack } from "@chakra-ui/react";
-import { useSession } from "next-auth/react";
-import { useRouter } from "next/router";
-import { useEffect } from "react";
-import Link from "next/link";
+import { Box, Button, Flex, Text, VStack } from "@chakra-ui/react";
+import { signIn } from "next-auth/react";
+import { useState } from "react";
+import { FaGithub } from "react-icons/fa";
+import { MdPushPin } from "react-icons/md";
+import { FiChevronDown, FiSearch } from "react-icons/fi";
+import { EXTENSION_INSTALL_URL } from "@/utils/extension";
 import BasicLayout from "@/layouts/BasicLayout";
-import { T } from "@/styles/tokens";
+import { T, TAG_TEXT, TINTS } from "@/styles/tokens";
+import { LogoMark, Wordmark } from "@/components/Brand/LogoMark";
+import Mark from "@/components/Brand/Mark";
+import { focusRing } from "@/styles/interaction";
 
-const MOCK_LINKS = [
-  { initials: "Re", color: "#3b82f6", title: "React", url: "react.dev", desc: "The library for web and native user interfaces.", tag: "docs", date: "20 Apr" },
-  { initials: "N", color: "#6366f1", title: "Next.js", url: "nextjs.org", desc: "The React meta-framework everyone loves.", tag: "react", date: "26 Apr" },
-  { initials: "TS", color: "#0ea5e9", title: "TypeScript", url: "typescriptlang.org", desc: "JavaScript with syntax for types.", tag: "docs", date: "18 Apr" },
-  { initials: "Sp", color: "#22c55e", title: "Spotify", url: "spotify.com", desc: "Music streaming, focus playlists live here.", tag: "life", date: "2 Jun" },
+// Sample data for the illustrations, labelled as such. It mirrors the real
+// app: one category per link, pinned titles highlighted, the app's date format,
+// and category tints in creation order.
+const MOCK_CATS = {
+  Frontend: TINTS.pink,
+  Learning: TINTS.blue,
+  Tools: TINTS.green,
+  Reading: TINTS.orange,
+} as const;
+type MockCat = keyof typeof MOCK_CATS;
+
+const MOCK_LINKS: { title: string; url: string; initials: string; category: MockCat; date: string; pinned?: boolean }[] = [
+  { title: "React", url: "react.dev", initials: "Re", category: "Frontend", date: "20 Nov", pinned: true },
+  { title: "TypeScript Handbook", url: "typescriptlang.org", initials: "TS", category: "Learning", date: "3 Dec" },
+  { title: "Excalidraw", url: "excalidraw.com", initials: "Ex", category: "Tools", date: "28 Oct", pinned: true },
+  { title: "Next.js Docs: Data Fetching", url: "nextjs.org", initials: "N", category: "Frontend", date: "2 Nov" },
+  { title: "A Complete Guide to CSS Grid", url: "css-tricks.com", initials: "CG", category: "Learning", date: "14 Oct" },
+  { title: "Things I Won't Work With", url: "science.org", initials: "Ps", category: "Reading", date: "22 Sept" },
 ];
+
+function Swatch({ color, scale = 1 }: { color: string; scale?: number }) {
+  return (
+    <Box
+      as="span"
+      display="inline-block"
+      w={`${14 * scale}px`}
+      h={`${8 * scale}px`}
+      flexShrink={0}
+      bg={color}
+      borderRadius="2px 5px 2px 5px"
+      transform="skew(-12deg)"
+    />
+  );
+}
+
+function Tag({ name, size = 12 }: { name: MockCat; size?: number }) {
+  return (
+    <Text
+      as="span"
+      display="inline-block"
+      fontSize={`${size}px`}
+      fontWeight="500"
+      lineHeight={1.5}
+      px={`${Math.round(size * 0.62)}px`}
+      bg={MOCK_CATS[name]}
+      color={TAG_TEXT}
+      borderRadius="3px 7px 3px 7px"
+      whiteSpace="nowrap"
+    >
+      {name}
+    </Text>
+  );
+}
+
+function Caption({ children }: { children: React.ReactNode }) {
+  return (
+    <Text fontSize="xs" color={T.muted} mt={2.5}>
+      {children}
+    </Text>
+  );
+}
+
+function MockRow({ link, compact }: { link: (typeof MOCK_LINKS)[number]; compact?: boolean }) {
+  return (
+    <Flex align="center" gap={2.5} px={3} py={compact ? "7px" : "8px"} borderBottom="1px solid" borderColor={T.border}>
+      <Flex w="20px" h="20px" flexShrink={0} align="center" justify="center" border="1px solid" borderColor={T.border} borderRadius="4px" bg={T.surface}>
+        <Text fontSize="7.5px" fontWeight="700" color={T.text}>{link.initials}</Text>
+      </Flex>
+      <Box flex={1} minW={0}>
+        <Text fontSize="10.5px" fontWeight="600" color={T.text} noOfLines={1}>
+          {link.pinned ? <Mark>{link.title}</Mark> : link.title}
+        </Text>
+        <Text fontSize="9px" color={T.muted} noOfLines={1}>{link.url}</Text>
+      </Box>
+      <Box w="64px" flexShrink={0} display={{ base: "none", sm: "block" }}>
+        <Tag name={link.category} size={9} />
+      </Box>
+      <Text fontSize="9px" color={T.muted} fontFamily="mono" w="40px" textAlign="right" flexShrink={0}>{link.date}</Text>
+      <Box w="10px" flexShrink={0} color={T.text}>{link.pinned && <MdPushPin size={10} />}</Box>
+    </Flex>
+  );
+}
 
 function AppMockup() {
   return (
-    <Box position="relative" w="full" maxW="680px">
-      <Box
-        position="absolute"
-        top="50%"
-        left="50%"
-        transform="translate(-50%, -50%)"
-        w="70%"
-        h="50%"
-        bg={T.green}
-        opacity={0.05}
-        borderRadius="full"
-        filter="blur(70px)"
-        pointerEvents="none"
-      />
-
-      <Box
-        position="relative"
-        border="1px solid"
-        borderColor={T.border}
-        borderRadius="12px"
-        overflow="hidden"
-        bg={T.surface}
-        boxShadow="0 30px 70px rgba(0,0,0,0.7), 0 0 0 1px #1f1f1f"
-      >
-        {/* Browser chrome */}
-        <Flex
-          align="center"
-          px={3}
-          py={2}
-          bg="#0d0d0d"
-          borderBottom="1px solid"
-          borderColor={T.border}
-          gap={1.5}
-        >
-          <Box w="8px" h="8px" borderRadius="full" bg="#ff5f57" />
-          <Box w="8px" h="8px" borderRadius="full" bg="#febc2e" />
-          <Box w="8px" h="8px" borderRadius="full" bg="#28c840" />
-          <Box flex={1} mx={2} bg={T.border} borderRadius="4px" px={2} py="2px">
-            <Text fontSize="9px" color={T.muted} fontFamily="monospace">
-              pocketlinks.app/dashboard
-            </Text>
-          </Box>
-        </Flex>
-
-        {/* App layout */}
-        <Flex h="320px">
-          {/* Sidebar */}
-          <Box
-            w="155px"
-            flexShrink={0}
-            borderRight="1px solid"
-            borderColor={T.border}
-            bg="#0d0d0d"
-            p={2}
-          >
-            <Flex align="center" gap={1.5} px={1.5} py={2} mb={3}>
-              <Box w="15px" h="15px" bg={T.green} borderRadius="4px" flexShrink={0} />
-              <Text fontSize="10px" fontWeight="700" color={T.text} letterSpacing="-0.3px">
-                pocket
-                <Text as="span" color={T.muted} fontWeight="400">links</Text>
+    <Box w="full" maxW="640px" role="img" aria-label="Illustration of the Pocket Links dashboard: a sidebar of categories with coloured tags, and saved links with pinned titles highlighted in yellow.">
+      <Box aria-hidden="true" border="1px solid" borderColor={T.borderHover} borderRadius="9px" overflow="hidden" bg={T.bg}>
+        <Flex>
+          <Box display={{ base: "none", md: "block" }} w="148px" flexShrink={0} bg={T.sidebar} borderRight="1px solid" borderColor={T.border} p={3}>
+            <Flex align="center" gap={1.5} mb={4}>
+              <LogoMark size={12} />
+              <Text fontWeight="700" fontSize="11px" color={T.text} letterSpacing="-0.02em">
+                pocket<Text as="span" fontWeight="400" color={T.muted}>links</Text>
               </Text>
             </Flex>
-
-            {[
-              { label: "All Links", count: 15, active: true },
-              { label: "Pinned", count: 3 },
-              { label: "Recent" },
-            ].map((item) => (
-              <Flex
-                key={item.label}
-                align="center"
-                justify="space-between"
-                px={1.5}
-                py="4px"
-                borderRadius="5px"
-                bg={item.active ? T.surface : "transparent"}
-                mb="2px"
-              >
-                <Text
-                  fontSize="10px"
-                  color={item.active ? T.text : T.muted}
-                  fontWeight={item.active ? "600" : "400"}
-                >
-                  {item.label}
-                </Text>
-                {item.count && (
-                  <Text fontSize="9px" color={T.muted} fontFamily="monospace">
-                    {item.count}
-                  </Text>
-                )}
-              </Flex>
-            ))}
-
-            <Text
-              fontSize="8px"
-              color={T.muted}
-              px={1.5}
-              mt={3}
-              mb={1}
-              letterSpacing="0.08em"
-              textTransform="uppercase"
-            >
-              Categories
-            </Text>
-            {[{ name: "Frontend", n: 4 }, { name: "Learning", n: 3 }, { name: "Design", n: 2 }].map((cat) => (
-              <Flex key={cat.name} align="center" justify="space-between" px={1.5} py="2px">
-                <Text fontSize="9px" color={T.muted}>{cat.name}</Text>
-                <Text fontSize="9px" color={T.muted} fontFamily="monospace">{cat.n}</Text>
-              </Flex>
-            ))}
-
-            <Text
-              fontSize="8px"
-              color={T.muted}
-              px={1.5}
-              mt={3}
-              mb={1}
-              letterSpacing="0.08em"
-              textTransform="uppercase"
-            >
-              Tags
-            </Text>
-            {[{ name: "react", n: 3 }, { name: "docs", n: 3 }, { name: "design", n: 2 }].map((tag) => (
-              <Flex key={tag.name} align="center" justify="space-between" px={1.5} py="2px">
-                <Text fontSize="9px" color={T.muted}>#{tag.name}</Text>
-                <Text fontSize="9px" color={T.muted} fontFamily="monospace">{tag.n}</Text>
+            <Text fontSize="10px" color={T.text} fontWeight="600" py="3px"><Mark>All Links</Mark></Text>
+            <Text fontSize="10px" color={T.muted} py="3px">Pinned</Text>
+            <Text fontSize="8px" color={T.muted} letterSpacing="0.08em" textTransform="uppercase" mt={3} mb={1.5}>Categories</Text>
+            {(Object.keys(MOCK_CATS) as MockCat[]).map((name, i) => (
+              <Flex key={name} align="center" gap={2} py="3px">
+                <Swatch color={MOCK_CATS[name]} scale={0.8} />
+                <Text fontSize="9.5px" color={T.muted}>{name}</Text>
+                <Text fontSize="8.5px" color={T.muted} fontFamily="mono" ml="auto">{[6, 5, 4, 3][i]}</Text>
               </Flex>
             ))}
           </Box>
-
-          {/* Main */}
-          <Box flex={1} overflow="hidden">
-            <Flex
-              align="center"
-              justify="space-between"
-              px={3}
-              py={2}
-              borderBottom="1px solid"
-              borderColor={T.border}
-            >
-              <Box
-                flex={1}
-                maxW="200px"
-                bg={T.surface}
-                border="1px solid"
-                borderColor={T.border}
-                borderRadius="5px"
-                px={2}
-                py="3px"
-              >
-                <Text fontSize="9px" color={T.muted}>search links, tags, domains…</Text>
+          <Box flex={1} minW={0}>
+            <Flex px={3} py={2} gap={2} align="center" borderBottom="1px solid" borderColor={T.border}>
+              <Flex flex={1} maxW="200px" align="center" gap={1.5} border="1px solid" borderColor={T.inputBorder} borderRadius="5px" px={2} py="3px" bg={T.surface} color={T.muted}>
+                <FiSearch size={8} />
+                <Text fontSize="9px">Search links…</Text>
+              </Flex>
+              <Box ml="auto" bg={T.accent} borderRadius="5px" px={2} py="3px">
+                <Text fontSize="9px" color={T.onAccent} fontWeight="700">+ Add link</Text>
               </Box>
-              <Flex align="center" gap={1.5} ml={2}>
-                <Box bg={T.green} borderRadius="4px" px={1.5} py="2px">
-                  <Text fontSize="9px" color="#0b0b0b" fontWeight="700">+ Add link</Text>
-                </Box>
-                <Flex
-                  w="20px"
-                  h="20px"
-                  borderRadius="full"
-                  bg={T.greenDim}
-                  align="center"
-                  justify="center"
-                >
-                  <Text fontSize="7px" color={T.green} fontWeight="700">LM</Text>
-                </Flex>
-              </Flex>
             </Flex>
-
-            <Flex align="center" justify="space-between" px={3} pt={2} pb={1}>
-              <Flex align="center" gap={1.5}>
-                <Text fontSize="11px" fontWeight="700" color={T.text}>All Links</Text>
-                <Text fontSize="9px" color={T.muted}>15 saved</Text>
-              </Flex>
-              <Text fontSize="9px" color={T.muted}>recently added</Text>
+            <Flex align="baseline" gap={1.5} px={3} pt={3} pb={2} borderBottom="1px solid" borderColor={T.rule}>
+              <Text fontSize="15px" fontWeight="700" color={T.text} letterSpacing="-0.02em">All Links</Text>
+              <Text fontSize="9px" color={T.muted}>18 saved</Text>
             </Flex>
-
-            {MOCK_LINKS.map((link, i) => (
-              <Flex
-                key={i}
-                align="center"
-                px={3}
-                py="7px"
-                borderBottom="1px solid"
-                borderColor={T.border}
-                gap={2}
-                _hover={{ bg: T.surfaceHover }}
-              >
-                <Flex
-                  w="22px"
-                  h="22px"
-                  borderRadius="5px"
-                  bg={link.color}
-                  align="center"
-                  justify="center"
-                  flexShrink={0}
-                >
-                  <Text fontSize="7px" fontWeight="700" color="white">{link.initials}</Text>
-                </Flex>
-                <Box flex="0 0 80px" overflow="hidden">
-                  <Text fontSize="10px" fontWeight="600" color={T.text} noOfLines={1}>{link.title}</Text>
-                  <Text fontSize="8px" color={T.muted} noOfLines={1}>{link.url}</Text>
-                </Box>
-                <Text fontSize="8px" color={T.muted} noOfLines={1} flex={1} overflow="hidden">
-                  {link.desc}
-                </Text>
-                <Box
-                  px="6px"
-                  py="2px"
-                  bg={T.surface}
-                  border="1px solid"
-                  borderColor={T.border}
-                  borderRadius="4px"
-                  flexShrink={0}
-                >
-                  <Text fontSize="7px" color={T.muted}>{link.tag}</Text>
-                </Box>
-                <Text fontSize="8px" color={T.muted} fontFamily="monospace" flexShrink={0}>
-                  {link.date}
-                </Text>
-              </Flex>
+            {MOCK_LINKS.map((link) => (
+              <MockRow key={link.title} link={link} />
             ))}
+            <Box h={{ base: 0, md: "14px" }} />
           </Box>
         </Flex>
       </Box>
+      <Caption>Illustration with sample links</Caption>
     </Box>
   );
 }
 
-function LandingPage() {
-  const { data: session, status } = useSession();
-  const router = useRouter();
+// A small picture of the extension popup, matching its real fields.
+function ExtensionPopupMock() {
+  return (
+    <Box w="full" maxW="300px" role="img" aria-label="Illustration of the Pocket Links extension popup, with the page address and title filled in.">
+      <Box aria-hidden="true" border="1px solid" borderColor={T.borderHover} borderRadius="9px" overflow="hidden" bg={T.surface}>
+        <Flex align="center" justify="space-between" px={3} py={2.5} borderBottom="1px solid" borderColor={T.border}>
+          <Flex align="center" gap={1.5}>
+            <LogoMark size={13} />
+            <Text fontWeight="700" fontSize="12px" color={T.text} letterSpacing="-0.02em">
+              pocket<Text as="span" fontWeight="400" color={T.muted}>links</Text>
+            </Text>
+          </Flex>
+          <Text fontSize="10px" color={T.muted}>Settings</Text>
+        </Flex>
+        <Flex direction="column" gap={2} p={3}>
+          {[
+            ["URL", "react.dev/learn"],
+            ["Title", "Quick Start – React"],
+            ["Description", "The official React tutorial."],
+          ].map(([label, value]) => (
+            <Box key={label}>
+              <Text fontSize="10px" fontWeight="600" color={T.text} mb="3px">{label}</Text>
+              <Box border="1px solid" borderColor={T.inputBorder} borderRadius="5px" px={2} py="5px" bg={T.bg}>
+                <Text fontSize="11px" color={T.text}>{value}</Text>
+              </Box>
+            </Box>
+          ))}
+          <Box>
+            <Text fontSize="10px" fontWeight="600" color={T.text} mb="3px">Category</Text>
+            <Flex align="center" justify="space-between" border="1px solid" borderColor={T.inputBorder} borderRadius="5px" px={2} py="5px" bg={T.bg} color={T.muted}>
+              <Text fontSize="11px" color={T.text}>Frontend</Text>
+              <FiChevronDown size={11} />
+            </Flex>
+          </Box>
+          <Box mt={1} bg={T.accent} borderRadius="5px" py="6px" textAlign="center">
+            <Text fontSize="11px" fontWeight="700" color={T.onAccent}>Save</Text>
+          </Box>
+        </Flex>
+      </Box>
+      <Caption>Illustration of the extension</Caption>
+    </Box>
+  );
+}
 
-  useEffect(() => {
-    if (status === "authenticated") {
-      router.push("/");
-    }
-  }, [status, router]);
+function SearchDemo() {
+  const hits = MOCK_LINKS.filter((l) => l.category === "Learning");
+  return (
+    <Box w="full" maxW="420px" role="img" aria-label="Illustration: searching for “learning” lists the links in the Learning category.">
+      <Box aria-hidden="true" border="1px solid" borderColor={T.borderHover} borderRadius="9px" overflow="hidden" bg={T.bg}>
+        <Flex align="center" gap={2} px={3} py={2.5} borderBottom="1px solid" borderColor={T.border} bg={T.surface} color={T.text}>
+          <FiSearch size={12} />
+          <Text fontSize="12px">learning</Text>
+        </Flex>
+        {hits.map((link) => (
+          <MockRow key={link.title} link={link} compact />
+        ))}
+        <Flex wrap="wrap" gap={1.5} px={3} py={3}>
+          {(Object.keys(MOCK_CATS) as MockCat[]).map((name) => (
+            <Tag key={name} name={name} size={11} />
+          ))}
+        </Flex>
+      </Box>
+      <Caption>Illustration with sample links</Caption>
+    </Box>
+  );
+}
 
-  if (status === "loading") {
-    return (
-      <Flex minH="100vh" align="center" justify="center" bg={T.bg}>
-        <Text color={T.muted} fontSize="sm" fontFamily="monospace">loading…</Text>
+function PinnedDemo() {
+  return (
+    <Box w="full" maxW="420px" role="img" aria-label="Illustration of the Pinned page: two pinned links with their titles highlighted.">
+      <Box aria-hidden="true" border="1px solid" borderColor={T.borderHover} borderRadius="9px" overflow="hidden" bg={T.bg}>
+        <Flex align="baseline" gap={2} px={3} pt={3} pb={2} borderBottom="1px solid" borderColor={T.rule}>
+          <Box alignSelf="center"><Swatch color={T.mark} scale={0.9} /></Box>
+          <Text fontSize="14px" fontWeight="700" color={T.text} letterSpacing="-0.02em">Pinned</Text>
+          <Text fontSize="10px" color={T.muted}>2 links</Text>
+        </Flex>
+        {MOCK_LINKS.filter((l) => l.pinned).map((link) => (
+          <MockRow key={link.title} link={link} compact />
+        ))}
+      </Box>
+      <Caption>Illustration with sample links</Caption>
+    </Box>
+  );
+}
+
+// One feature per printed row: heading and text on the left, the picture on
+// the right, ink rules between rows.
+function FeatureRow({ title, children, picture, flip }: { title: string; children: React.ReactNode; picture: React.ReactNode; flip?: boolean }) {
+  return (
+    <Flex
+      direction={{ base: "column", lg: flip ? "row-reverse" : "row" }}
+      gap={{ base: 8, lg: 16 }}
+      py={{ base: 10, md: 14 }}
+      borderTop="1px solid"
+      borderColor={T.rule}
+      align={{ lg: "center" }}
+    >
+      <Box flex="0 0 auto" w={{ lg: "380px" }}>
+        <Text as="h2" fontSize={{ base: "26px", md: "32px" }} fontWeight="700" letterSpacing="-0.03em" lineHeight="1.1" color={T.text} mb={4} sx={{ textWrap: "balance" }}>
+          {title}
+        </Text>
+        <Box fontSize="md" color={T.muted} lineHeight="1.65" maxW="44ch" sx={{ textWrap: "pretty" }}>
+          {children}
+        </Box>
+      </Box>
+      <Flex flex={1} direction="column" align={{ base: "flex-start", lg: flip ? "flex-start" : "center" }}>
+        {picture}
       </Flex>
-    );
-  }
+    </Flex>
+  );
+}
 
-  if (session) return null;
+// Pocket Links signs in with GitHub only, so go straight to GitHub instead of
+// NextAuth's provider-picker page. Middleware sends signed-in visitors to "/".
+function useGitHubSignIn() {
+  const [redirecting, setRedirecting] = useState(false);
+  const start = () => {
+    setRedirecting(true);
+    signIn("github", { callbackUrl: "/" });
+  };
+  return { start, redirecting };
+}
+
+function ContinueWithGitHub() {
+  const { start, redirecting } = useGitHubSignIn();
+  return (
+    <Button
+      onClick={start}
+      isLoading={redirecting}
+      loadingText="Opening GitHub…"
+      leftIcon={<FaGithub size={16} />}
+      bg={T.accent}
+      color={T.onAccent}
+      fontWeight="700"
+      px={6}
+      py={5}
+      borderRadius="7px"
+      fontSize="sm"
+      transition="background 0.15s"
+      _hover={{ bg: T.accentHover }}
+      _focusVisible={focusRing}
+    >
+      Continue with GitHub
+    </Button>
+  );
+}
+
+function LandingPage() {
+  const nav = useGitHubSignIn();
 
   return (
     <>
       <Head>
-        <title>PocketLinks - Your Personal Link Manager</title>
-        <meta name="description" content="Save, tag, and organise your links. Clean. Fast. Yours." />
+        <title>Pocket Links: save links from any tab</title>
+        <meta name="description" content="Save links from any tab, sort them into categories, and find them again in seconds." />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
         <link rel="icon" href="/favicon.ico" />
       </Head>
 
       {/* Navbar */}
-      <Box
-        position="sticky"
-        top={0}
-        zIndex={10}
-        bg={T.bg}
-        borderBottom="1px solid"
-        borderColor={T.border}
-      >
-        <Flex
-          maxW="1200px"
-          mx="auto"
-          px={{ base: 4, md: 8 }}
-          py={3}
-          align="center"
-          justify="space-between"
-        >
-          <Flex align="center" gap={2}>
-            <Box w="20px" h="20px" bg={T.green} borderRadius="5px" />
-            <Text fontWeight="700" fontSize="md" color={T.text} letterSpacing="-0.5px">
-              pocket<Text as="span" color={T.muted} fontWeight="400">links</Text>
-            </Text>
-          </Flex>
-          <HStack spacing={3}>
-            <Button
-              as={Link}
-              href="/api/auth/signin"
-              variant="ghost"
-              size="sm"
-              color={T.muted}
-              _hover={{ color: T.text, bg: "transparent" }}
-              fontSize="sm"
-            >
-              Sign in
-            </Button>
-            <Button
-              as={Link}
-              href="/api/auth/signin"
-              size="sm"
-              bg={T.green}
-              color="#0b0b0b"
-              fontWeight="700"
-              fontSize="sm"
-              px={4}
-              borderRadius="6px"
-              _hover={{ bg: "#a3e635" }}
-              transition="background 0.15s"
-            >
-              Get started
-            </Button>
-          </HStack>
+      <Box position="sticky" top={0} zIndex={10} bg={T.bg} borderBottom="1px solid" borderColor={T.border}>
+        <Flex maxW="1200px" mx="auto" px={{ base: 4, md: 8 }} py={3} align="center" justify="space-between">
+          <Wordmark size={20} fontSize="17px" />
+          <Button
+            onClick={nav.start}
+            isLoading={nav.redirecting}
+            variant="ghost"
+            size="sm"
+            color={T.text}
+            border="1px solid"
+            borderColor={T.controlBorder}
+            borderRadius="7px"
+            _hover={{ bg: T.surfaceHover }}
+            _focusVisible={focusRing}
+            fontSize="sm"
+          >
+            Sign in
+          </Button>
         </Flex>
       </Box>
 
       {/* Hero */}
-      <Box maxW="1200px" mx="auto" px={{ base: 4, md: 8 }} py={{ base: 16, md: 24 }}>
-        <Flex direction={{ base: "column", lg: "row" }} align="center" gap={{ base: 12, lg: 16 }}>
-          {/* Text */}
-          <VStack align={{ base: "center", lg: "flex-start" }} spacing={6} flex="1" maxW="460px">
-            <Text fontSize="xs" color={T.green} fontFamily="monospace" letterSpacing="0.05em">
-              {"// your link manager"}
+      <Box maxW="1200px" mx="auto" px={{ base: 4, md: 8 }} pt={{ base: 12, md: 20 }} pb={{ base: 14, md: 20 }}>
+        <Flex direction={{ base: "column", lg: "row" }} gap={{ base: 12, lg: 14 }} align={{ lg: "center" }}>
+          <Box flex="0 0 auto" w={{ lg: "460px" }}>
+            <Text as="h1" fontSize={{ base: "44px", md: "64px" }} fontWeight="700" lineHeight="1.04" letterSpacing="-0.04em" color={T.text} mb={6}>
+              Save links.
+              <br />
+              <Mark draw mx="-0.12em" px="0.12em">Stay organised.</Mark>
             </Text>
-            <Text
-              as="h1"
-              fontSize={{ base: "4xl", md: "5xl" }}
-              fontWeight="700"
-              color={T.text}
-              lineHeight="1.1"
-              letterSpacing="-1.5px"
-              textAlign={{ base: "center", lg: "left" }}
-            >
-              Save links.{" "}
-              <Text as="span" color={T.muted}>Stay organised.</Text>
+            <Text fontSize={{ base: "md", md: "lg" }} color={T.muted} lineHeight="1.6" maxW="40ch" mb={8} sx={{ textWrap: "pretty" }}>
+              Save pages from any tab, sort them into categories, and pin the ones you keep coming back to.
             </Text>
-            <Text
-              fontSize="md"
-              color={T.muted}
-              lineHeight="1.6"
-              textAlign={{ base: "center", lg: "left" }}
-            >
-              Tag, search, and pin every link you want to keep, without the clutter.
+            <ContinueWithGitHub />
+            <Text fontSize="xs" color={T.muted} mt={3} maxW="44ch">
+              Free. Sign in with GitHub; we only read your name, email and avatar.
             </Text>
-            <HStack spacing={3} pt={2}>
-              <Button
-                as={Link}
-                href="/api/auth/signin"
-                bg={T.green}
-                color="#0b0b0b"
-                fontWeight="700"
-                px={6}
-                py={5}
-                borderRadius="7px"
-                fontSize="sm"
-                _hover={{ bg: "#a3e635" }}
-                transition="background 0.15s"
-              >
-                Get started free →
-              </Button>
-              <Button
-                as={Link}
-                href="/api/auth/signin"
-                variant="ghost"
-                color={T.muted}
-                px={6}
-                py={5}
-                borderRadius="7px"
-                fontSize="sm"
-                border="1px solid"
-                borderColor={T.border}
-                _hover={{ borderColor: T.borderHover, color: T.text, bg: "transparent" }}
-                transition="all 0.15s"
-              >
-                Sign in
-              </Button>
-            </HStack>
-          </VStack>
-
-          {/* Mockup */}
-          <Box flex="1.2" display="flex" justifyContent={{ base: "center", lg: "flex-end" }} w="full">
-            <AppMockup />
           </Box>
+          <Flex flex={1} justify="center">
+            <AppMockup />
+          </Flex>
         </Flex>
       </Box>
 
       {/* Features */}
-      <Box maxW="1200px" mx="auto" px={{ base: 4, md: 8 }} py={{ base: 12, md: 16 }}>
-        <Box borderTop="1px solid" borderColor={T.border} pt={{ base: 12, md: 16 }}>
-          <Text
-            fontSize="xs"
-            color={T.muted}
-            fontFamily="monospace"
-            letterSpacing="0.08em"
-            textTransform="uppercase"
-            mb={10}
-          >
-            features
+      <Box maxW="1200px" mx="auto" px={{ base: 4, md: 8 }}>
+        <FeatureRow title="Save from any tab" picture={<ExtensionPopupMock />}>
+          <Text>
+            The Chrome extension fills in the page&rsquo;s address and title for you. Right-click any page or link to save
+            it without opening anything. Already saved it? The extension says so and lets you edit it instead.
           </Text>
-          <Box
-            display="grid"
-            gridTemplateColumns={{ base: "1fr", md: "1.4fr 1fr" }}
-            gridTemplateRows={{ base: "auto", md: "1fr 1fr" }}
-            gap={4}
-          >
-            <Box
-              gridRow={{ md: "1 / 3" }}
-              bg={T.surface}
-              border="1px solid"
-              borderColor={T.border}
-              borderRadius="10px"
-              p={8}
-              display="flex"
-              flexDirection="column"
-              justifyContent="center"
-              transition="border-color 0.15s"
-              _hover={{ borderColor: T.borderHover }}
+          {EXTENSION_INSTALL_URL && (
+            <Text
+              as="a"
+              href={EXTENSION_INSTALL_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              display="inline-block"
+              mt={4}
+              color={T.text}
+              fontWeight="600"
+              textDecoration="underline"
+              _focusVisible={focusRing}
             >
-              <Text fontSize="xs" color={T.green} fontFamily="monospace" mb={4}>01</Text>
-              <Text fontSize="lg" fontWeight="600" color={T.text} mb={2}>Organize by category</Text>
-              <Text fontSize="sm" color={T.muted} lineHeight="1.6" maxW="360px">
-                Group every link into a category and filter your whole library in one click.
-              </Text>
-            </Box>
-
-            <Box
-              bg={T.surface}
-              border="1px solid"
-              borderColor={T.border}
-              borderRadius="10px"
-              p={6}
-              transition="border-color 0.15s"
-              _hover={{ borderColor: T.borderHover }}
-            >
-              <Text fontSize="xs" color={T.green} fontFamily="monospace" mb={4}>02</Text>
-              <Text fontSize="sm" fontWeight="600" color={T.text} mb={2}>Instant search</Text>
-              <Text fontSize="sm" color={T.muted} lineHeight="1.6">
-                Full-text search across titles, URLs, and descriptions.
-              </Text>
-            </Box>
-
-            <Box
-              bg={T.surface}
-              border="1px solid"
-              borderColor={T.border}
-              borderRadius="10px"
-              p={6}
-              transition="border-color 0.15s"
-              _hover={{ borderColor: T.borderHover }}
-            >
-              <Text fontSize="xs" color={T.green} fontFamily="monospace" mb={4}>03</Text>
-              <Text fontSize="sm" fontWeight="600" color={T.text} mb={2}>Pin what matters</Text>
-              <Text fontSize="sm" color={T.muted} lineHeight="1.6">
-                Keep your most-used links at the top, always one click away.
-              </Text>
-            </Box>
-          </Box>
-        </Box>
+              Get the extension
+            </Text>
+          )}
+        </FeatureRow>
+        <FeatureRow title="Categories and search" picture={<SearchDemo />} flip>
+          <Text>
+            Give each link a category and it gets its own colour tag. Search titles, URLs, notes and category names from
+            one box.
+          </Text>
+        </FeatureRow>
+        <FeatureRow title="Pin what matters" picture={<PinnedDemo />}>
+          <Text>
+            Pin the links you open most. Their titles stay highlighted in every list, and they wait for you together
+            under Pinned.
+          </Text>
+        </FeatureRow>
       </Box>
 
       {/* CTA */}
-      <Box
-        bg={T.surface}
-        borderTop="1px solid"
-        borderBottom="1px solid"
-        borderColor={T.border}
-        py={{ base: 16, md: 24 }}
-        mt={{ base: 4, md: 8 }}
-        position="relative"
-        overflow="hidden"
-      >
-        <Box
-          position="absolute"
-          inset={0}
-          opacity={0.5}
-          backgroundImage="radial-gradient(circle, #1f1f1f 1px, transparent 1px)"
-          backgroundSize="24px 24px"
-          pointerEvents="none"
-        />
-        <VStack spacing={6} position="relative" zIndex={1} textAlign="center" px={4}>
-          <Text
-            fontSize={{ base: "3xl", md: "4xl" }}
-            fontWeight="700"
-            color={T.text}
-            letterSpacing="-1px"
-          >
+      <Box maxW="1200px" mx="auto" px={{ base: 4, md: 8 }}>
+        <VStack spacing={5} textAlign="center" py={{ base: 16, md: 24 }} borderTop="1px solid" borderBottom="1px solid" borderColor={T.rule}>
+          <Text as="h2" fontSize={{ base: "32px", md: "48px" }} fontWeight="700" letterSpacing="-0.035em" lineHeight="1.08" color={T.text} sx={{ textWrap: "balance" }}>
             Ready to save your first link?
           </Text>
-          <Text fontSize="md" color={T.muted} maxW="380px">
-            Free to use. No credit card. Sign in and start saving.
+          <Text fontSize="md" color={T.muted} maxW="40ch" sx={{ textWrap: "pretty" }}>
+            Free to use, no credit card. Sign in with GitHub and start saving.
           </Text>
-          <Button
-            as={Link}
-            href="/api/auth/signin"
-            bg={T.green}
-            color="#0b0b0b"
-            fontWeight="700"
-            px={8}
-            py={6}
-            borderRadius="8px"
-            fontSize="sm"
-            _hover={{ bg: "#a3e635" }}
-            transition="background 0.15s"
-          >
-            Get started free →
-          </Button>
+          <Box pt={2}>
+            <ContinueWithGitHub />
+          </Box>
         </VStack>
       </Box>
 
       {/* Footer */}
-      <Box maxW="1200px" mx="auto" px={{ base: 4, md: 8 }} py={6}>
+      <Box maxW="1200px" mx="auto" px={{ base: 4, md: 8 }} py={8}>
         <Flex align="center" justify="space-between">
-          <Flex align="center" gap={1.5}>
-            <Box w="14px" h="14px" bg={T.green} borderRadius="3px" />
-            <Text fontSize="xs" color={T.muted}>pocketlinks</Text>
-          </Flex>
-          <Text fontSize="xs" color={T.muted} fontFamily="monospace">
+          <Wordmark size={14} fontSize="13px" />
+          <Text fontSize="xs" color={T.muted} sx={{ fontVariantNumeric: "tabular-nums" }}>
             {new Date().getFullYear()}
           </Text>
         </Flex>
