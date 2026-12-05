@@ -1,11 +1,12 @@
 import { extendTheme } from "@chakra-ui/react";
-import { Geist, Geist_Mono } from "next/font/google";
+// Self-hosted from the `geist` package (next/font/local) so builds never fetch
+// from Google Fonts — a bad response there used to fail the whole build.
+import { GeistSans as geist } from "geist/font/sans";
+// Figures and machine strings only: dates, counts, tokens, URLs.
+import { GeistMono as geistMono } from "geist/font/mono";
 import { DARK, LIGHT, T, paletteVars } from "@/styles/tokens";
 
 // One plain print sans for everything people read and operate.
-const geist = Geist({ weight: ["400", "500", "600", "700"], subsets: ["latin"], display: "swap" });
-// Figures and machine strings only: dates, counts, tokens, URLs.
-const geistMono = Geist_Mono({ weight: ["400", "500"], subsets: ["latin"], display: "swap" });
 
 const sans = `${geist.style.fontFamily}, system-ui, -apple-system, "Segoe UI", sans-serif`;
 
